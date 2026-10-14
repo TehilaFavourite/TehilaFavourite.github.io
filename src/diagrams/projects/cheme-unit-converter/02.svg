@@ -1,0 +1,118 @@
+<svg viewBox="0 0 1600 960" role="img" aria-label="Inside the library: text is normalised and parsed into a Unit, convert matches units of the same quantity, the quantity newtype validates and stores the value in SI, and in_unit returns the result; quantities are factor-only, offset scales or basis-aware; flow converts across four bases with moles as the hub and caller-supplied context; missing context produces a typed error that names the item and the reason." class="dg" xmlns="http://www.w3.org/2000/svg" style="fill:var(--dg-ink)">
+<defs><marker id="ah-projects-cheme-unit-converter-02" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--dg-ink2)"/></marker></defs>
+<rect width="1600" height="960" style="fill:var(--dg-bg)"/>
+<text x="20" y="100" font-size="14" font-weight="bold">one conversion</text>
+<rect x="20" y="120" width="236" height="110" rx="6" stroke-width="1.2" style="fill:var(--dg-user-f);stroke:var(--dg-user-s)"/>
+<text x="138" y="156" text-anchor="middle" font-weight="bold" font-size="13">input</text>
+<text x="138" y="172" text-anchor="middle" font-size="12">value: f64</text>
+<text x="138" y="187" text-anchor="middle" font-size="12">from, to: text</text>
+<text x="138" y="202" text-anchor="middle" font-size="12">context: all optional</text>
+<rect x="282" y="120" width="236" height="110" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="400" y="148.5" text-anchor="middle" font-weight="bold" font-size="13">parse_unit</text>
+<text x="400" y="164.5" text-anchor="middle" font-size="12">lowercase, drop · * . - ^ ° ( )</text>
+<text x="400" y="179.5" text-anchor="middle" font-size="12">² → 2, ³ → 3, hr → h</text>
+<text x="400" y="194.5" text-anchor="middle" font-size="12">refuses mPa, mJ, mW</text>
+<text x="400" y="209.5" text-anchor="middle" font-size="12">(read as MPa, MJ, MW)</text>
+<rect x="544" y="120" width="236" height="110" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="662" y="156" text-anchor="middle" font-weight="bold" font-size="13">Unit</text>
+<text x="662" y="172" text-anchor="middle" font-size="12">enum, 14 variants</text>
+<text x="662" y="187" text-anchor="middle" font-size="12">each wraps its own unit enum</text>
+<text x="662" y="202" text-anchor="middle" font-size="12">label + aliases per unit</text>
+<rect x="806" y="120" width="236" height="110" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="924" y="148.5" text-anchor="middle" font-weight="bold" font-size="13">convert(…)</text>
+<text x="924" y="164.5" text-anchor="middle" font-size="12">match (from, to)</text>
+<text x="924" y="179.5" text-anchor="middle" font-size="12">same quantity → its type</text>
+<text x="924" y="194.5" text-anchor="middle" font-size="12">otherwise</text>
+<text x="924" y="209.5" text-anchor="middle" font-size="12">IncompatibleUnits</text>
+<rect x="1068" y="120" width="236" height="110" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="1186" y="156" text-anchor="middle" font-weight="bold" font-size="13">Quantity::new(v, unit)</text>
+<text x="1186" y="172" text-anchor="middle" font-size="12">finite, sign and range checks</text>
+<text x="1186" y="187" text-anchor="middle" font-size="12">T ≥ 0 K, absolute P ≥ 0</text>
+<text x="1186" y="202" text-anchor="middle" font-size="12">stored in SI</text>
+<rect x="1330" y="120" width="236" height="110" rx="6" stroke-width="1.2" style="fill:var(--dg-tok-f);stroke:var(--dg-tok-s)"/>
+<text x="1448" y="156" text-anchor="middle" font-weight="bold" font-size="13">in_unit(to, ctx)</text>
+<text x="1448" y="172" text-anchor="middle" font-size="12">context only across bases</text>
+<text x="1448" y="187" text-anchor="middle" font-size="12">overflow → ResultOverflow</text>
+<text x="1448" y="202" text-anchor="middle" font-size="12">format_value for display</text>
+<polyline points="256,175 282,175" stroke-width="1.3" marker-end="url(#ah-projects-cheme-unit-converter-02)" style="fill:none;stroke:var(--dg-ink2)"/>
+<polyline points="518,175 544,175" stroke-width="1.3" marker-end="url(#ah-projects-cheme-unit-converter-02)" style="fill:none;stroke:var(--dg-ink2)"/>
+<polyline points="780,175 806,175" stroke-width="1.3" marker-end="url(#ah-projects-cheme-unit-converter-02)" style="fill:none;stroke:var(--dg-ink2)"/>
+<polyline points="1042,175 1068,175" stroke-width="1.3" marker-end="url(#ah-projects-cheme-unit-converter-02)" style="fill:none;stroke:var(--dg-ink2)"/>
+<polyline points="1304,175 1330,175" stroke-width="1.3" marker-end="url(#ah-projects-cheme-unit-converter-02)" style="fill:none;stroke:var(--dg-ink2)"/>
+<text x="20" y="290" font-size="14" font-weight="bold">three shapes of quantity</text>
+<rect x="20" y="310" width="360" height="104" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="30" y="343" text-anchor="start" font-weight="bold" font-size="13">factor only  (linear_quantity! macro)</text>
+<text x="30" y="359" text-anchor="start" font-size="12">energy, power, heat flux, conductivity,</text>
+<text x="30" y="374" text-anchor="start" font-size="12">heat transfer coefficient</text>
+<text x="30" y="389" text-anchor="start" font-size="12">si = value × si_per_unit</text>
+<rect x="20" y="430" width="360" height="104" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="30" y="463" text-anchor="start" font-weight="bold" font-size="13">offset scales</text>
+<text x="30" y="479" text-anchor="start" font-size="12">temperature readings: C, F, K, R</text>
+<text x="30" y="494" text-anchor="start" font-size="12">differences are a separate type:</text>
+<text x="30" y="509" text-anchor="start" font-size="12">a 10 °C rise → 18 Δ°F, not 50 °F</text>
+<rect x="20" y="550" width="360" height="104" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="30" y="583" text-anchor="start" font-weight="bold" font-size="13">basis-aware</text>
+<text x="30" y="599" text-anchor="start" font-size="12">flow, composition, density, viscosity,</text>
+<text x="30" y="614" text-anchor="start" font-size="12">gauge pressure, specific heat,</text>
+<text x="30" y="629" text-anchor="start" font-size="12">specific enthalpy</text>
+<rect x="410" y="310" width="360" height="344" rx="6" stroke-width="1.2" style="fill:var(--dg-user-f);stroke:var(--dg-user-s)"/>
+<text x="420" y="410.5" text-anchor="start" font-weight="bold" font-size="13">why newtypes</text>
+<text x="420" y="426.5" text-anchor="start" font-size="12">Temperature, Pressure, FlowRate … are</text>
+<text x="420" y="441.5" text-anchor="start" font-size="12">separate types, so a temperature cannot</text>
+<text x="420" y="456.5" text-anchor="start" font-size="12">be passed where a pressure is expected</text>
+<text x="420" y="471.5" text-anchor="start" font-size="12"></text>
+<text x="420" y="486.5" text-anchor="start" font-size="12">energy and power are separate too:</text>
+<text x="420" y="501.5" text-anchor="start" font-size="12">kWh → kW is refused, not treated</text>
+<text x="420" y="516.5" text-anchor="start" font-size="12">as a per-hour rate</text>
+<text x="420" y="531.5" text-anchor="start" font-size="12"></text>
+<text x="420" y="546.5" text-anchor="start" font-size="12">every public enum is #[non_exhaustive],</text>
+<text x="420" y="561.5" text-anchor="start" font-size="12">so new units are not breaking changes</text>
+<text x="820" y="300" font-size="13" font-weight="bold">flow: four bases, moles as the hub</text>
+<rect x="830" y="340" width="200" height="56" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="930" y="364" text-anchor="middle" font-weight="bold" font-size="13">mass</text>
+<text x="930" y="380" text-anchor="middle" font-size="12">kg/h, lb/s, t/h …</text>
+<rect x="1370" y="340" width="200" height="56" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="1470" y="364" text-anchor="middle" font-weight="bold" font-size="13">actual volume</text>
+<text x="1470" y="380" text-anchor="middle" font-size="12">m³/h, L/min, GPM …</text>
+<rect x="830" y="590" width="200" height="56" rx="6" stroke-width="1.2" style="fill:var(--dg-tok-f);stroke:var(--dg-tok-s)"/>
+<text x="930" y="614" text-anchor="middle" font-weight="bold" font-size="13">molar  (hub)</text>
+<text x="930" y="630" text-anchor="middle" font-size="12">mol/s, kmol/h, lbmol/h</text>
+<rect x="1370" y="590" width="200" height="56" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="1470" y="614" text-anchor="middle" font-weight="bold" font-size="13">standard volume</text>
+<text x="1470" y="630" text-anchor="middle" font-size="12">Sm³/h, SCFM, Nm³/h</text>
+<polyline points="1030,368 1370,368" stroke-width="1.3" style="fill:none;stroke:var(--dg-ink2)"/>
+<text x="1200" y="361" font-size="11.5" text-anchor="middle" style="fill:var(--dg-ink2)">density</text>
+<polyline points="930,396 930,590" stroke-width="1.3" style="fill:none;stroke:var(--dg-ink2)"/>
+<text x="940" y="497" font-size="11.5" text-anchor="start" style="fill:var(--dg-ink2)">molar mass</text>
+<polyline points="1470,396 1470,590" stroke-width="1.3" style="fill:none;stroke:var(--dg-ink2)"/>
+<text x="1480" y="490" font-size="11.5" text-anchor="start" style="fill:var(--dg-ink2)">P, T, P_ref, T_ref, Z</text>
+<polyline points="1030,618 1370,618" stroke-width="1.3" style="fill:none;stroke:var(--dg-ink2)"/>
+<text x="1200" y="611" font-size="11.5" text-anchor="middle" style="fill:var(--dg-ink2)">P_ref, T_ref  (ideal gas)</text>
+<polyline points="1370,390 1030,596" stroke-width="1.3" stroke-dasharray="6 4" style="fill:none;stroke:var(--dg-ink2)"/>
+<text x="1225" y="455" font-size="11.5" text-anchor="end" style="fill:var(--dg-ink2)">density + molar mass</text>
+<text x="820" y="680" font-size="11.5" style="fill:var(--dg-muted)">within a basis only the scale factor applies: L/min → GPM needs no context</text>
+<text x="20" y="730" font-size="14" font-weight="bold">context and errors</text>
+<rect x="20" y="750" width="500" height="150" rx="6" stroke-width="1.2" style="fill:var(--dg-chain-f);stroke:var(--dg-chain-s)"/>
+<text x="30" y="791" text-anchor="start" font-weight="bold" font-size="13">ConversionContext</text>
+<text x="30" y="807" text-anchor="start" font-size="12">10 optional fields: density, molar mass,</text>
+<text x="30" y="822" text-anchor="start" font-size="12">solvent molar mass, reference density,</text>
+<text x="30" y="837" text-anchor="start" font-size="12">atmospheric P, reference T and P,</text>
+<text x="30" y="852" text-anchor="start" font-size="12">actual T and P, compressibility Z</text>
+<text x="30" y="867" text-anchor="start" font-size="12">require(item, reason) → MissingContext</text>
+<rect x="550" y="750" width="500" height="150" rx="6" stroke-width="1.2" style="fill:var(--dg-user-f);stroke:var(--dg-user-s)"/>
+<text x="560" y="791" text-anchor="start" font-weight="bold" font-size="13">ConversionError</text>
+<text x="560" y="807" text-anchor="start" font-size="12">NonFiniteValue · ResultOverflow</text>
+<text x="560" y="822" text-anchor="start" font-size="12">BelowAbsoluteZero · NegativePressure</text>
+<text x="560" y="837" text-anchor="start" font-size="12">NegativeValue · OutOfRange · InvalidContext</text>
+<text x="560" y="852" text-anchor="start" font-size="12">MissingContext { item, reason }</text>
+<text x="560" y="867" text-anchor="start" font-size="12">IncompatibleUnits  (explains C vs dC, kWh vs kW)</text>
+<rect x="1080" y="750" width="500" height="150" rx="0" stroke-width="1.2" style="fill:var(--dg-note-f);stroke:var(--dg-note-s)"/>
+<text x="1090" y="798.5" text-anchor="start" font-weight="bold" font-size="13">a real message</text>
+<text x="1090" y="814.5" text-anchor="start" font-size="12">“converting between dynamic and kinematic</text>
+<text x="1090" y="829.5" text-anchor="start" font-size="12">viscosity requires the fluid density (kg/m³)”</text>
+<text x="1090" y="844.5" text-anchor="start" font-size="12"></text>
+<text x="1090" y="859.5" text-anchor="start" font-size="12">the CLI and the web page show this same text</text>
+<polyline points="520,825 550,825" stroke-width="1.3" marker-end="url(#ah-projects-cheme-unit-converter-02)" style="fill:none;stroke:var(--dg-ink2)"/>
+<polyline points="1050,825 1080,825" stroke-width="1.3" marker-end="url(#ah-projects-cheme-unit-converter-02)" style="fill:none;stroke:var(--dg-ink2)"/>
+<text x="20" y="945" font-size="11.5" style="fill:var(--dg-muted)">solid = call / data  ·  graph edges = context needed to cross bases  ·  dashed edge = via moles</text>
+</svg>

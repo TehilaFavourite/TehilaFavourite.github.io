@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Diagram from '../../components/Diagram.astro';
+import { getRepos } from '../../lib/github';
+
+export async function getStaticPaths() {
+  const repos = await getRepos();
+  return repos.filter((r) => r.diagrams.length).map((repo) => ({ params: { repo: repo.slug }, props: { repo } }));
+}
+
+const { repo: r } = Astro.props;
+---
+
+<Base title={`${r.name} architecture`} description={r.description}>
+  <header class="page-head">
+    <p class="crumbs"><a href="/projects">Projects</a> / {r.name}</p>
+    <h1>{r.name}</h1>
+    <p class="meta line">{r.stack}</p>
+    <p class="meta links">
+      <a href={r.url}>Repo</a>
+      {r.demo && <a href={r.demo}>Live demo</a>}
+    </p>
+  </header>
+
+  <div class="figs">
+    {r.diagrams.map((d, i) => <Diagram file={d.file} title={d.title} index={i + 1} />)}
+  </div>
+</Base>
+
+<style>
+  .line {
+    max-width: none;
+  }
+  .links {
+    display: flex;
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .figs {
+    margin-top: 32px;
+  }
+</style>

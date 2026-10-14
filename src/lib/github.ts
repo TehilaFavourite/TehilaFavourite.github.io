@@ -1,6 +1,7 @@
 import config from '../data/projects.json';
 
 export interface Repo {
+  slug: string;
   name: string;
   description: string;
   language: string;
@@ -9,6 +10,7 @@ export interface Repo {
   url: string;
   demo: string;
   updated?: string;
+  diagrams: { file: string; title: string }[];
 }
 
 async function fetchRepo(repo: string) {
@@ -34,6 +36,7 @@ export function getRepos(): Promise<Repo[]> {
         console.warn(`[projects] ${(err as Error).message}; using local data`);
       }
       return {
+        slug: r.repo.toLowerCase(),
         name: gh.name ?? r.repo,
         description: r.description || gh.description || '',
         language: gh.language ?? '',
@@ -42,6 +45,7 @@ export function getRepos(): Promise<Repo[]> {
         url: gh.html_url ?? `https://github.com/${config.github}/${r.repo}`,
         demo: r.demo || gh.homepage || '',
         updated: gh.pushed_at?.slice(0, 10),
+        diagrams: 'diagrams' in r ? r.diagrams : [],
       };
     }),
   );

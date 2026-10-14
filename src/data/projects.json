@@ -2,6 +2,27 @@
   "github": "tehilafavourite",
   "repos": [
     {
+      "repo": "cheme-unit-converter",
+      "description": "Unit-safe converter for chemical engineering: 138 units in 14 quantities. A zero-dependency Rust library with a CLI and a WebAssembly web app.",
+      "stack": "Rust · WebAssembly · TypeScript",
+      "status": "complete",
+      "demo": "https://tehilafavourite.github.io/cheme-unit-converter/",
+      "diagrams": [
+        {
+          "file": "projects/cheme-unit-converter/01",
+          "title": "System and delivery"
+        },
+        {
+          "file": "projects/cheme-unit-converter/02",
+          "title": "Inside the library"
+        },
+        {
+          "file": "projects/cheme-unit-converter/03",
+          "title": "One keystroke in the browser"
+        }
+      ]
+    },
+    {
       "repo": "eth-unit-converter",
       "description": "Converts an amount between Ethereum units (wei, gwei, ether) from the command line.",
       "stack": "Rust · CLI",
@@ -31,10 +52,6 @@
     {
       "name": "Formal verification experiments",
       "note": "Specifying and proving properties of small contracts."
-    },
-    {
-      "name": "Chemical engineering in Rust",
-      "note": "Thermodynamic and process calculators."
     }
   ]
 }

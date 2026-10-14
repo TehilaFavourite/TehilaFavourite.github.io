@@ -4,19 +4,21 @@ interface Props {
   repo: Repo;
 }
 const { repo } = Astro.props;
+const page = repo.diagrams.length ? `/projects/${repo.slug}` : '';
 ---
 
 <li>
   <article class="row">
     <p class="c-2 meta status">{repo.status}</p>
     <div class="c-7 main">
-      <h3 class="title mono-title">{repo.name}</h3>
+      <h3 class="title mono-title">{page ? <a href={page}>{repo.name}</a> : repo.name}</h3>
       <p>{repo.description}</p>
     </div>
     <p class="c-2 meta">{repo.stack || repo.language}</p>
     <p class="c-1 c-end meta links">
       <a href={repo.url}>Repo</a>
       {repo.demo && <a href={repo.demo}>Demo</a>}
+      {page && <a href={page}>Diagrams</a>}
     </p>
   </article>
 </li>
