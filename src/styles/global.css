@@ -257,6 +257,7 @@ code,
 .c-6 { grid-column: span 6; }
 .c-7 { grid-column: span 7; }
 .c-8 { grid-column: span 8; }
+.c-9 { grid-column: span 9; }
 .c-10 { grid-column: span 10; }
 .c-12 { grid-column: span 12; }
 .c-end { justify-self: end; text-align: right; }

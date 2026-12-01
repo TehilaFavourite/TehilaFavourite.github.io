@@ -1,12 +1,69 @@
 {
   "company": "netzence",
   "name": "CloseCarbon",
+  "tagline": "An on-chain MRV pipeline that turns verified industrial emission reductions into carbon credits.",
+  "summary": "A real-world asset tokenisation platform on Optimism that issues carbon credits (CCRT, ERC-20) and project certificates (ERC-721) against verified emission reductions from industrial facilities, securing $2M in TVL. The full measurement, reporting and verification (MRV) lifecycle runs on-chain with separation of duties: the operator records data, an independent validator approves the project, a verifier attests each period, and credits can only be minted once all three have acted.",
+  "highlights": [
+    {
+      "title": "Enforced lifecycle",
+      "text": "Every project contract runs the same gated sequence (KYC, validate, record, verify, issue). Each step checks the one before it, so no role can skip ahead to issuance."
+    },
+    {
+      "title": "Issuance maths and ordering",
+      "text": "Credits per period are baseline minus actual GHG. Validator, verifier and owner fees are taken in per-mille, state is updated before any transfer, and period totals reset, closing both re-issuance and reentrancy paths."
+    },
+    {
+      "title": "The product matrix, expressed as contracts",
+      "text": "One upgradeable contract per plan and project type (Basic, Business, Business Plus and Governance across green, infrastructure and monitoring). Monitoring-only contracts verify and certify but cannot mint credits."
+    },
+    {
+      "title": "IoT-backed efficiency credits",
+      "text": "Baselines come from 6–12 months of bills across up to three energy sources. Facilities commit to 180-day reduction goals, meter readings arrive in batches, and CCRT is minted only after every record in the goal window has been verified."
+    },
+    {
+      "title": "Energy-sharing market",
+      "text": "A single router fronts a per-location order book with oracle-bounded min/max pricing, midpoint matching and escrowed settlement, restricted to registered Plan Plus participants."
+    },
+    {
+      "title": "Beyond the contracts",
+      "text": "Backend APIs, a third-party verification dashboard, facility-level emissions and issuance reporting for two industrial clients, and live carbon-market price feeds that value each client's position."
+    }
+  ],
+  "context": {
+    "text": [
+      "Netzence positions CloseCarbon as a platform for capturing emissions in real time and realising carbon credits from them. In December 2024 it began onboarding Mainstream Energy Solutions Limited, and it has since signed an MoU with the gas and power company Axxela to grow Nigeria's carbon credit economy.",
+      "The timing matters. Nigeria announced a national carbon registry at COP29, but legal analysis still describes the country as lacking a comprehensive framework for carbon markets. In that gap, an on-chain record where every issuance traces back to recorded, validated and independently verified data is the product's credibility, not a feature."
+    ],
+    "sources": [
+      {
+        "label": "CSR Reporters, Dec 2024",
+        "url": "https://csrreporters.com/?p=10988"
+      },
+      {
+        "label": "Daily Trust",
+        "url": "https://dailytrust.com/netzence-axxela-partner-to-drive-nigerias-carbon-credit-economy/embed/"
+      },
+      {
+        "label": "Mondaq: Nigeria's carbon credit market",
+        "url": "https://webiis08.mondaq.com/nigeria/climate-change/1655746/how-the-carbon-credit-market-works-in-nigeria-key-applicable-laws-policies-and-institutions"
+      }
+    ]
+  },
   "role": "Smart contracts, deployment and Python backend integration",
   "stack": "Solidity · Hardhat · OpenZeppelin upgradeable proxies · Python · Optimism",
   "order": 1,
   "diagrams": [
-    { "file": "netzence/closecarbon/01", "title": "From facility data to CloseCarbonReductionToken (CCRT)" },
-    { "file": "netzence/closecarbon/02", "title": "The contract system" },
-    { "file": "netzence/closecarbon/03", "title": "Energy efficiency and energy sharing" }
+    {
+      "file": "netzence/closecarbon/01",
+      "title": "From facility data to CloseCarbonReductionToken (CCRT)"
+    },
+    {
+      "file": "netzence/closecarbon/02",
+      "title": "The contract system"
+    },
+    {
+      "file": "netzence/closecarbon/03",
+      "title": "Energy efficiency and energy sharing"
+    }
   ]
 }

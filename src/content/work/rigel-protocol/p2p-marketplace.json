@@ -1,11 +1,61 @@
 {
   "company": "rigel-protocol",
   "name": "P2P marketplace",
+  "tagline": "Fiat-to-crypto P2P exchange with contract escrow and stake-weighted dispute arbitration.",
+  "summary": "A non-custodial peer-to-peer exchange where the fiat leg settles off-chain by bank transfer and the crypto leg is held in contract escrow. The core problem is that the chain cannot observe the fiat payment, so the design drives every trade towards a state the chain can resolve: timed exits on the happy path, and a staked council with economic incentives to vote correctly when the parties disagree.",
+  "highlights": [
+    {
+      "title": "Explicit trade state machine",
+      "text": "Escrow, buyer marks paid, seller releases. Before the buyer confirms, the buyer can cancel and the seller can reclaim after a one-hour claim window. Once the buyer confirms, the seller can no longer withdraw unilaterally, so any disagreement must go to dispute."
+    },
+    {
+      "title": "Arbitration bounded by stake",
+      "text": "Council members stake RGP or SmartSwap NFTs to earn a rank, and rank caps the trade value a member may judge, so an arbiter's exposure scales with the disputes they decide. Three members per dispute; the first side to a majority wins."
+    },
+    {
+      "title": "Incentives for honest votes",
+      "text": "Voters on the winning side share 80% of the dispute fee. Three wrong votes in ten lock a member until the debt is repaid in RGP, and unstaking is blocked during a dispute and for 24 hours after a reward."
+    },
+    {
+      "title": "Liveness guarantees",
+      "text": "Members who join but never vote can be evicted by later joiners once the window passes, and an admin can resolve a stalled vote, so escrowed funds cannot be stranded."
+    },
+    {
+      "title": "Fee routing",
+      "text": "Trade fees split across two referral levels, and monthly trader rewards are isolated in a separate contract."
+    }
+  ],
+  "context": {
+    "text": [
+      "Rigel marketed the P2P dapp as the first decentralised P2P marketplace, letting a user buy RGP or any listed token with fiat without a custodial exchange in the middle.",
+      "Through 2023 other projects joined it to make their own tokens tradable for fiat, including Linked Finance World, REI Network, AlgoBlocks, Spherium Finance and HYVE. The release logic charges a flat fee on listed tokens and a percentage on everything else."
+    ],
+    "sources": [
+      {
+        "label": "Rigel: LFW joins the P2P ecosystem",
+        "url": "https://medium.com/rigelprotocol/rigelprotocol-welcomes-linked-finance-world-lfw-to-the-p2p-ecosystem-62dbba47a72a"
+      },
+      {
+        "label": "Rigel: REI Network joins",
+        "url": "https://medium.com/rigelprotocol/rigelprotocol-welcomes-rei-network-to-the-p2p-ecosystem-a29fc10fd26a"
+      },
+      {
+        "label": "Rigel: HYVE joins",
+        "url": "https://medium.com/rigelprotocol/rigelprotocol-welcomes-hyve-to-the-p2p-ecosystem-e478f2acc7c9"
+      }
+    ]
+  },
   "role": "",
   "stack": "Solidity · Truffle · Node.js · Apollo GraphQL · MongoDB · React",
   "order": 2,
   "diagrams": [
-    { "file": "rigel-protocol/p2p-marketplace/01", "title": "A trade, from ad to release" },
-    { "file": "rigel-protocol/p2p-marketplace/02", "title": "Disputes and the council" }
+    {
+      "file": "rigel-protocol/p2p-marketplace/01",
+      "title": "A trade, from ad to release"
+    },
+    {
+      "file": "rigel-protocol/p2p-marketplace/02",
+      "title": "Disputes and the council"
+    }
   ]
 }

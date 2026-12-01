@@ -15,6 +15,7 @@ const { repo: r } = Astro.props;
   <header class="page-head">
     <p class="crumbs"><a href="/projects">Projects</a> / {r.name}</p>
     <h1>{r.name}</h1>
+    <p class="desc">{r.description}</p>
     <p class="meta line">{r.stack}</p>
     <p class="meta links">
       <a href={r.url}>Repo</a>
@@ -28,6 +29,10 @@ const { repo: r } = Astro.props;
 </Base>
 
 <style>
+  .desc {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
   .line {
     max-width: none;
   }

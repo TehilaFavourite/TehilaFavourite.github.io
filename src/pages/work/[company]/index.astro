@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import ProjectRow from '../../../components/ProjectRow.astro';
 import { getCompanies } from '../../../lib/content';
 
 export async function getStaticPaths() {
@@ -20,37 +21,23 @@ const { company: c } = Astro.props;
   </header>
 
   <section class="sec" aria-label="Projects">
-    <div class="row cols label" aria-hidden="true">
-      <span class="c-3">Project</span>
-      <span class="c-4">Role</span>
-      <span class="c-3">Stack</span>
-      <span class="c-2 c-end">Diagrams</span>
-    </div>
     <ul class="rows">
       {c.projects.map((p) => (
-        <li>
-          <div class="row">
-            <p class="c-3 title"><a href={`/work/${c.slug}/${p.slug}`}>{p.name}</a></p>
-            <p class="c-4 meta">{p.role}</p>
-            <p class="c-3 meta">{p.stack}</p>
-            <p class="c-2 c-end meta tabular">{p.diagrams.length}</p>
-          </div>
-        </li>
+        <ProjectRow
+          href={`/work/${c.slug}/${p.slug}`}
+          name={p.name}
+          summary={p.summary}
+          role={p.role}
+          stack={p.stack}
+          diagrams={p.diagrams.length}
+        />
       ))}
     </ul>
   </section>
 </Base>
 
 <style>
-  .cols {
-    padding-bottom: 6px;
-  }
   .page-head .meta {
     margin-top: 6px;
-  }
-  @media (max-width: 760px) {
-    .cols {
-      display: none;
-    }
   }
 </style>

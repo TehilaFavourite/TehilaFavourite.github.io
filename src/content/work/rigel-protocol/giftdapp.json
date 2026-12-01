@@ -1,10 +1,49 @@
 {
   "company": "rigel-protocol",
   "name": "GiftDapp",
+  "tagline": "On-chain prize-wheel campaigns with escrowed budgets and contract-determined outcomes.",
+  "summary": "A self-serve campaign engine for token communities. Creators escrow up to two ERC-20 reward budgets and configure a weighted prize wheel; participants spin and are paid in the same transaction. The governing design constraint was that the client has no authority over outcomes: the contract selects, pays and emits the result, and the interface only renders it.",
+  "highlights": [
+    {
+      "title": "Atomic campaign creation",
+      "text": "Fee collection, budget escrow and slot configuration execute in a single transaction, so a campaign either exists fully funded or not at all. There is no partially configured state to detect or clean up."
+    },
+    {
+      "title": "Outcome authority stays on-chain",
+      "text": "Slot selection runs over cumulative weights from a single draw. The wheel starts spinning at the wallet prompt and stops on the ticker decoded from the RewardEarned log; the client never computes a prize."
+    },
+    {
+      "title": "Race-safe identifiers",
+      "text": "The new campaign id is read from the creation event in the receipt rather than the global counter, which a concurrent creation could advance between the transaction and the read."
+    },
+    {
+      "title": "Bounded referral economics",
+      "text": "Spins are consumed in a fixed order (bought, referral, free) and referral credits are capped at five per referrer, limiting how far sybil accounts can farm free spins."
+    },
+    {
+      "title": "Known trade-off",
+      "text": "Randomness is derived from block and sender data, which a block producer can influence. That was acceptable for small promotional prizes; a VRF is the first thing I would change for higher stakes."
+    }
+  ],
+  "context": {
+    "text": [
+      "GiftDapp launched in 2021 as part of Rigel Protocol's suite, aimed at two audiences: social media influencers rewarding their followers, and DeFi projects running token promotions. Rigel ran a launch contest in October 2021 to reward its first campaign creators.",
+      "That audience explains the design: campaign creators are not engineers, so the setup wizard, escrow and payout had to be safe by default, and the social-task checks drive the growth the campaigns are paying for."
+    ],
+    "sources": [
+      {
+        "label": "Rigel: GiftDapp contest",
+        "url": "https://medium.com/rigelprotocol/rigel-protocols-giftdapp-contest-476f7b3b2069"
+      }
+    ]
+  },
   "role": "",
   "stack": "Solidity · Truffle · React · web3.js · GraphQL",
   "order": 1,
   "diagrams": [
-    { "file": "rigel-protocol/giftdapp/01", "title": "Campaign, spin and payout" }
+    {
+      "file": "rigel-protocol/giftdapp/01",
+      "title": "Campaign, spin and payout"
+    }
   ]
 }

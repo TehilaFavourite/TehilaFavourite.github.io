@@ -1,0 +1,55 @@
+---
+interface Props {
+  href: string;
+  name: string;
+  summary: string;
+  role?: string;
+  stack: string;
+  diagrams: number;
+}
+const { href, name, summary, role, stack, diagrams } = Astro.props;
+---
+
+<li>
+  <article class="row">
+    <h3 class="c-3 title"><a href={href}>{name}</a></h3>
+    <div class="c-9 body">
+      <p class="sum">{summary}</p>
+      {role && <p class="meta role">{role}</p>}
+      <p class="meta">{stack}</p>
+      {diagrams > 0 ? (
+        <a class="open meta" href={href} aria-label={`Open ${name}: ${diagrams} architecture diagram${diagrams === 1 ? '' : 's'}`}>
+          {diagrams} diagram{diagrams === 1 ? '' : 's'} →
+        </a>
+      ) : (
+        <a class="open meta" href={href} aria-label={`Read more about ${name}`}>Read more →</a>
+      )}
+    </div>
+  </article>
+</li>
+
+<style>
+  .body {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+  }
+  .sum {
+    color: var(--ink-2);
+    margin-bottom: 2px;
+  }
+  .role {
+    color: var(--ink-2);
+  }
+  .body .meta {
+    max-width: none;
+  }
+  .open {
+    margin-top: 2px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .open:hover {
+    text-decoration: underline;
+  }
+</style>

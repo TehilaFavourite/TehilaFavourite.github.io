@@ -1,11 +1,53 @@
 {
   "company": "rigel-protocol",
   "name": "SmartSwap",
+  "tagline": "Uniswap V2 fork with a governable protocol fee, deployed across three EVM chains.",
+  "summary": "Rigel's automated market maker. Rather than rewrite a battle-tested core, we forked Uniswap V2 and confined the change to a single parameter: the protocol's share of LP fee growth, which Uniswap hardcodes. Keeping the diff against audited code minimal was the security strategy; the product surface (swaps, liquidity, farming, NFTs and scheduled swaps) was built around that core.",
+  "highlights": [
+    {
+      "title": "A one-line economic change",
+      "text": "The _mintFee denominator moved from rootK × 5 + rootKLast to rootK × n + rootKLast, giving the protocol 1/(n + 1) of fee growth instead of a fixed 1/6. The swap fee stays at 0.3%, and with feeTo unset all of it accrues to LPs."
+    },
+    {
+      "title": "Inherited invariants, untouched",
+      "text": "The post-fee constant-product check, the MINIMUM_LIQUIDITY burn that defends against first-depositor manipulation, the reentrancy lock, CREATE2 pair addresses and TWAP accumulators are all unchanged from Uniswap V2."
+    },
+    {
+      "title": "Multi-chain deployment",
+      "text": "42 live pairs: 29 on BNB Smart Chain, 10 on Polygon and 3 on Oasis Emerald (read from the factories, Oct 2026), with testnet deployments on BSC, Mumbai, Ropsten, Oasis and Avalanche Fuji."
+    },
+    {
+      "title": "Off-chain automation",
+      "text": "An autoswap service (Express, MongoDB, node-cron) executes scheduled and instant swaps through the router on users' behalf."
+    }
+  ],
+  "context": {
+    "text": [
+      "SmartSwap was the flagship of Rigel Protocol's DeFi suite, which also included GiftDapp, SmartBid, farms, a launchpad and the P2P marketplace, all using the RGP governance and utility token.",
+      "The public app repository describes it as a multi-network DEX with automated trading of tokens at set prices or times, the feature the autoswap service powers. It has over 1,400 commits, with BNB Smart Chain and Polygon as its primary networks."
+    ],
+    "sources": [
+      {
+        "label": "rigelprotocol/SmartswapDappV2",
+        "url": "https://www.github.com/rigelprotocol/SmartswapDappV2"
+      },
+      {
+        "label": "rigelprotocol on GitHub",
+        "url": "https://www.github.com/rigelprotocol"
+      }
+    ]
+  },
   "role": "",
   "stack": "Solidity 0.5.16 · Uniswap V2 core · React · TypeScript · BNB Smart Chain · Polygon · Oasis Emerald",
   "order": 3,
   "diagrams": [
-    { "file": "rigel-protocol/smartswap/01", "title": "Pools, liquidity and swaps" },
-    { "file": "rigel-protocol/smartswap/02", "title": "Contracts and what changed" }
+    {
+      "file": "rigel-protocol/smartswap/01",
+      "title": "Pools, liquidity and swaps"
+    },
+    {
+      "file": "rigel-protocol/smartswap/02",
+      "title": "Contracts and what changed"
+    }
   ]
 }
