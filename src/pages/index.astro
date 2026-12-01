@@ -49,7 +49,7 @@ const stack: [string, string[]][] = [
       <p class="label">Smart contract engineer · Rust · Security · Backend</p>
       <h1 id="intro-title">{site.name}</h1>
       <p class="big">
-        I am a blockchain engineer with about five years of experience designing, building and shipping decentralised systems end to end. I work with Solidity, Yul/assembly, Rust, Python and TypeScript, and I have built production-grade infrastructure across EVM-compatible chains. My work spans through DeFi Protocols, on-chain and off-chain integration, Blockhain-based ride-hailing and mobility platforms, decentralised carbon-credit and climate markets, staking systems, covering smart contract architecture, deployment and maintenance. I participate in public auditing platforms, and I write publicly about EVM, Security, Blockchain, and Rust.
+        I am a blockchain engineer with about five years of experience designing, building and shipping decentralised systems end to end. I work with Solidity, Yul/assembly, Rust, Python and TypeScript, and I have built production-grade infrastructure across EVM-compatible chains. My work spans through DeFi Protocols, on-chain and off-chain integration, blockchain-based ride-hailing and mobility platforms, decentralised carbon-credit and climate markets, staking systems, covering smart contract architecture, deployment and maintenance. I participate in public auditing platforms, and I write publicly about EVM, Security, Blockchain, and Rust.
       </p>
       {/* <p>
         I want to be the person who can prove that critical systems are secure, not just say they are.
@@ -95,15 +95,18 @@ const stack: [string, string[]][] = [
       {companies.map((c) => (
         <li>
           <div class="row">
-            <p class="c-4 title">{c.url ? <a href={c.url} rel="noopener">{c.name}</a> : c.name}</p>
-            <p class="c-8 projects">
-              {c.projects.map((p, i) => (
-                <>
-                  {i > 0 && <span class="sep" aria-hidden="true"> / </span>}
-                  <a href={`/work/${c.slug}/${p.slug}`}>{p.name}</a>
-                </>
+            <div class="c-4 co">
+              <p class="title"><a href={`/work/${c.slug}`}>{c.name}</a></p>
+              {(c.role || c.period) && <p class="meta">{c.role}{c.role && c.period && ' · '}{c.period && <span class="nowrap">{c.period}</span>}</p>}
+            </div>
+            <ul class="c-8 projects">
+              {c.projects.map((p) => (
+                <li>
+                  <a class="pname" href={`/work/${c.slug}/${p.slug}`}>{p.name}</a>
+                  <span class="note">{p.tagline}</span>
+                </li>
               ))}
-            </p>
+            </ul>
           </div>
         </li>
       ))}
@@ -127,6 +130,9 @@ const stack: [string, string[]][] = [
 </Base>
 
 <style>
+  .nowrap {
+    white-space: nowrap;
+  }
   .intro {
     padding-block: 64px 24px;
     row-gap: 40px;
@@ -210,11 +216,34 @@ const stack: [string, string[]][] = [
     padding-bottom: 6px;
     border-bottom: 1px solid var(--rule-strong);
   }
-  .projects {
-    max-width: none;
+  .co {
+    display: grid;
+    gap: 2px;
+    align-content: start;
   }
-  .sep {
-    color: var(--muted);
+  .projects {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .projects li {
+    display: grid;
+    grid-template-columns: minmax(9rem, 12rem) 1fr;
+    column-gap: 16px;
+    align-items: baseline;
+  }
+  .pname {
+    font-weight: 600;
+  }
+  .note {
+    color: var(--ink-2);
+  }
+  @media (max-width: 560px) {
+    .projects li {
+      grid-template-columns: 1fr;
+    }
   }
   @media (max-width: 900px) {
     .lede,

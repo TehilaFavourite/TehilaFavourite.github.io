@@ -1,7 +1,8 @@
 {
   "name": "Autheo (Launch Legends)",
-  "summary": "Node licence sale platform: tiered ERC-721 sales with KYC, referrals and USD pricing.",
-  "role": "",
+  "summary": "AI-enabled Layer-0 platform with an EVM-compatible Layer-1 built on the Cosmos SDK. I built the node licence sale contracts and worked on THEO staking, the chain's licence and emissions modules, and testnet tooling.",
   "url": "https://www.autheo.com",
-  "order": 3
+  "order": 3,
+  "role": "Senior Blockchain Engineer (Contract)",
+  "period": "Feb 2025 – Jul 2025"
 }

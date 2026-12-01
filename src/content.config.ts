@@ -46,10 +46,23 @@ const work = defineCollection({
   schema: z.object({
     company: z.string(),
     name: z.string(),
+    // One line shown wherever the project is linked: what it is, in plain words.
+    tagline: z.string(),
+    // A short paragraph shown on listings and at the top of the project page.
+    summary: z.string(),
+    // Key design points shown on the project page, above the diagrams.
+    highlights: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+    // Public, independently sourced background on the project or its market.
+    context: z
+      .object({
+        text: z.array(z.string()),
+        sources: z.array(z.object({ label: z.string(), url: z.string().url() })),
+      })
+      .optional(),
     role: z.string().optional(),
     stack: z.string(),
     order: z.number().default(0),
-    diagrams: z.array(z.object({ file: z.string(), title: z.string() })),
+    diagrams: z.array(z.object({ file: z.string(), title: z.string() })).default([]),
   }),
 });
 

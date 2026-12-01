@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
 import { getCompanies } from '../../lib/content';
 
 const companies = await getCompanies();
@@ -10,27 +11,27 @@ const companies = await getCompanies();
   <header class="page-head">
     <p class="crumbs">Work</p>
     <h1>Companies and projects</h1>
-    <p>Organisations I have built for. Each project page shows its architecture.</p>
+    <p>Organisations I have built for. Each project starts with a short note on what it is and what I did; open it for the architecture diagrams.</p>
   </header>
 
   {
     companies.map((c, i) => (
       <section class="sec" aria-labelledby={`h-${c.slug}`}>
         <SectionHead id={`h-${c.slug}`} num={String(i + 1).padStart(2, '0')} title={c.name} href={c.url} linkText="Website" />
-        <p class="sum">
-          {c.summary}
-          {c.role && <span class="meta"> · {c.role}</span>}
-          {c.period && <span class="meta"> · {c.period}</span>}
-        </p>
+        <div class="co">
+          <p>{c.summary}</p>
+          {(c.role || c.period) && <p class="meta">{c.role}{c.role && c.period && ' · '}{c.period && <span class="nowrap">{c.period}</span>}</p>}
+        </div>
         <ul class="rows">
           {c.projects.map((p) => (
-            <li>
-              <div class="row">
-                <p class="c-3 title"><a href={`/work/${c.slug}/${p.slug}`}>{p.name}</a></p>
-                <p class="c-4 meta">{p.role}</p>
-                <p class="c-5 meta">{p.stack}</p>
-              </div>
-            </li>
+            <ProjectRow
+              href={`/work/${c.slug}/${p.slug}`}
+              name={p.name}
+              summary={p.summary}
+              role={p.role}
+              stack={p.stack}
+              diagrams={p.diagrams.length}
+            />
           ))}
         </ul>
       </section>
@@ -39,8 +40,13 @@ const companies = await getCompanies();
 </Base>
 
 <style>
-  .sum {
-    margin-bottom: 16px;
+  .nowrap {
+    white-space: nowrap;
+  }
+  .co {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 18px;
     color: var(--ink-2);
   }
 </style>

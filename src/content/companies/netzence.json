@@ -1,7 +1,8 @@
 {
   "name": "Netzence Sustainability Limited",
-  "summary": "Carbon credit, token and mobility platforms on EVM chains.",
-  "role": "Blockchain engineer and map lead",
+  "summary": "Climate-tech company building carbon credit, token issuance and mobility platforms on EVM chains. I led the blockchain and backend work across all three products below.",
   "url": "https://netzence.com",
-  "order": 2
+  "order": 2,
+  "role": "Lead Blockchain & Backend Engineer",
+  "period": "Sep 2023 – Sep 2026"
 }

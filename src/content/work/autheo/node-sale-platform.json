@@ -1,11 +1,61 @@
 {
   "company": "autheo",
   "name": "Node Sale Platform",
-  "role": "",
+  "tagline": "Upgradeable, KYC-gated sale of tiered ERC-721 validator licences, paid in ETH or stablecoins.",
+  "summary": "The contract system behind Autheo's validator node sale on Arbitrum One, which has raised over $266,000. A UUPS-upgradeable central store owns all shared policy (roles, KYC and blacklist state, referral codes and commissions, caps, supported tokens and price conversion), and each tier is a thin ERC-721 contract that consults it before minting. Policy changes in one place, and a new tier is a deployment plus a whitelist entry. The licences are later bridged to Autheo Chain, where they gate who may validate and who may delegate.",
+  "highlights": [
+    {
+      "title": "Hub-and-spoke policy",
+      "text": "Tier contracts hold no policy of their own. The store is the single source of truth, and only whitelisted tier contracts may sell, so an unapproved deployment cannot mint against shared caps or referral state."
+    },
+    {
+      "title": "Multi-asset pricing",
+      "text": "Nodes are priced in USD at $100. ETH payments are converted through Chainlink ETH/USD with any excess refunded in the same transaction; USDC and USDT are pulled with transferFrom and scaled to each token's decimals."
+    },
+    {
+      "title": "Compliance enforced at mint",
+      "text": "KYC is performed off-chain and recorded on-chain by admins. Every mint path checks KYC, blacklist, per-user and internal-wallet caps and total supply against the store."
+    },
+    {
+      "title": "Anti-flip and fund safety",
+      "text": "A 365-day transfer lock from mint time, and proceeds can only be withdrawn to the configured payment receiver."
+    },
+    {
+      "title": "Separated authority",
+      "text": "Distinct super admin, admin and tier admin roles, with upgrades restricted to the super admin."
+    }
+  ],
+  "context": {
+    "text": [
+      "Autheo describes itself as a Layer-0 \"living OS\" running a hybrid proof-of-authority / proof-of-stake consensus, with 399 validator nodes. Each node is represented by a licence: an ERC-721 on Arbitrum One that is bridged to Autheo Chain after purchase.",
+      "Licences come in three tiers weighted 1× (Core), 10× (Prime) and 100× (Sovereign). Only Sovereign holders operate validators; Prime and Core holders delegate. Published annual emissions are about 187,969 THEO per Sovereign, 18,797 per Prime and 1,880 per Core, alongside stake-proportional staking rewards, a 21-day unbonding period and no redelegation. That chain-side model is the staking and licence-lifecycle work I contributed to after the sale contracts."
+    ],
+    "sources": [
+      {
+        "label": "Autheo docs: purchasing a licence",
+        "url": "https://docs.autheo.com/web-apps/node-sale/purchasing-a-license"
+      },
+      {
+        "label": "Autheo docs: validator program",
+        "url": "https://docs.autheo.com/validator-program/overview"
+      },
+      {
+        "label": "Autheo FAQ: node tiers",
+        "url": "https://www.autheo.com/faq/what-is-the-difference-between-node-tiers"
+      }
+    ]
+  },
   "stack": "Solidity 0.8.26 · OpenZeppelin upgradeable (UUPS) · ERC-721 · Chainlink · USDC / USDT",
   "order": 1,
   "diagrams": [
-    { "file": "autheo/node-sale-platform/01", "title": "Buying a node licence" },
-    { "file": "autheo/node-sale-platform/02", "title": "Contracts and roles" }
-  ]
+    {
+      "file": "autheo/node-sale-platform/01",
+      "title": "Buying a node licence"
+    },
+    {
+      "file": "autheo/node-sale-platform/02",
+      "title": "Contracts and roles"
+    }
+  ],
+  "role": "Smart contracts, design to deployment"
 }

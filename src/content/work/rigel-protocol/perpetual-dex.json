@@ -1,0 +1,48 @@
+{
+  "company": "rigel-protocol",
+  "name": "Perpetual DEX",
+  "tagline": "Rigel's leverage exchange: up to 100× on deposited collateral, with IL protection for LPs.",
+  "summary": "Rigel's flagship trading product and the largest system I have owned, securing over $18M in TVL. Traders deposit collateral and open leveraged positions on token pairs, and liquidity providers are protected against impermanent loss. I owned the architecture, development, testing and deployment of its contracts, covering leveraged trading, smart trading, swaps and LP protection.",
+  "highlights": [
+    {
+      "title": "Leverage against deposited collateral",
+      "text": "Traders deposit the token they want to trade with, choose a pair, and set slippage and leverage up to 100× of that deposit. The borrowed tokens are repaid with interest out of the position's earnings."
+    },
+    {
+      "title": "Impermanent-loss protection",
+      "text": "Liquidity providers are protected against impermanent loss, so the people supplying liquidity are not left carrying the cost of price divergence on their own."
+    },
+    {
+      "title": "Smart trading",
+      "text": "Conditional orders that execute at a set price or time, run by Rigel's autoswap scheduler service, so users do not have to watch the market to act on it."
+    },
+    {
+      "title": "End-to-end integration",
+      "text": "I worked with the frontend and backend teams to integrate the contracts with Rigel's React dApps and GraphQL APIs."
+    },
+    {
+      "title": "Assurance",
+      "text": "Hardhat and Foundry test suites, Slither static analysis and Echidna property-based fuzzing. I mentored the team's junior engineers in the same secure-development workflow."
+    }
+  ],
+  "context": {
+    "text": [
+      "Rigel Protocol ran a suite of DeFi products on BNB Smart Chain and Polygon around its RGP token: SmartSwap, farms, a launchpad, GiftDapp, a P2P marketplace and this leverage exchange.",
+      "Rigel's own app describes the flow in three steps: deposit the token you want to trade with, select a pair and set your slippage and leverage (up to 100×), then close and have the leveraged tokens removed with interest while you keep the earnings. Its scheduler service is documented as managing automatic swaps of tokens at specified times and prices."
+    ],
+    "sources": [
+      {
+        "label": "rigelprotocol/SmartswapDappV2",
+        "url": "https://www.github.com/rigelprotocol/SmartswapDappV2"
+      },
+      {
+        "label": "rigelprotocol on GitHub",
+        "url": "https://www.github.com/rigelprotocol"
+      }
+    ]
+  },
+  "role": "Lead smart contract engineer: architecture to deployment",
+  "stack": "Solidity · Hardhat · Foundry · OpenZeppelin · Slither · Echidna · BNB Smart Chain · Polygon",
+  "order": 0,
+  "diagrams": []
+}

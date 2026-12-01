@@ -1,11 +1,61 @@
 {
   "company": "netzence",
   "name": "NST",
+  "tagline": "Regulated token issuance: treasury, vesting and per-business SAFT agreements for the Nigerian SEC.",
+  "summary": "An on-chain agreement and treasury system for the Nigerian Securities and Exchange Commission (SEC), securing $9M in TVL. The SEC locks funds in the treasury, a factory deploys a dedicated SAFT contract for each approved business, and releases follow cliff and vesting schedules only after the SEC authorises them by signature. With a regulator as counterparty, the design prioritises auditability and constrained admin power: per-agreement isolation, signed terms on-chain, and rate limits and timelocks on every privileged change.",
+  "highlights": [
+    {
+      "title": "Isolation by construction",
+      "text": "Each agreement is its own minimal-proxy clone holding only its own allocation, so a fault in one SAFT cannot reach another's funds. The factory enforces size bounds, one SAFT per investor, at most 10 deployments per rolling 24 hours, and sufficient reserves before it deploys."
+    },
+    {
+      "title": "Verifiable consent",
+      "text": "Wallet control is proven by a refunded ETH transfer, or by an EIP-1271 signature for smart wallets. Terms are signed over chain id, contract, signer, nonce and deadline, and only the signature hash is stored."
+    },
+    {
+      "title": "Vesting as data",
+      "text": "1B NST across five allocations with quarterly releases and cliffs; the private sale, for example, releases 125M at start, then eight quarterly tranches after a one-year cliff. Per-SAFT schedules support linear, cliff, milestone and custom curves, and milestones must sum to 100%."
+    },
+    {
+      "title": "Oracle hygiene in the public sale",
+      "text": "Chainlink prices with per-feed staleness windows (1–48h), stablecoins rejected beyond 2% off peg, a buyer-supplied maximum payment as slippage protection, and a limit of five purchases per hour."
+    },
+    {
+      "title": "Constrained admin power",
+      "text": "48-hour timelocks on token and SAFT implementation upgrades, 24 hours on the public sale address, a blacklist that cannot target treasury, team or sale addresses, and a one-shot allocation mint."
+    },
+    {
+      "title": "Assurance",
+      "text": "I led the pre-launch security review: 35 findings across five contracts, including 6 critical and 8 high, all remediated and each pinned by a proof-of-concept regression test. I also built the SEC's administration dashboard."
+    }
+  ],
+  "context": {
+    "text": [
+      "Since 2024, token issuance in Nigeria has been regulated by the Securities and Exchange Commission, now under the Investments and Securities Act 2025 and the SEC's rules on the issuance, offering and custody of digital assets. Issuers must publish a white paper covering the token's utility, risks and governance.",
+      "That is the environment this system was built for. Signed terms with the SEC disclaimer, per-agreement contracts, regulator-authorised releases and timelocked admin powers turn those obligations into properties the chain enforces, rather than promises in a document."
+    ],
+    "sources": [
+      {
+        "label": "Chambers: Blockchain & Crypto-Assets 2026, Nigeria",
+        "url": "https://chambers.com/practice-guides/guides/blockchain-crypto-assets-2026/nigeria/law-and-practice"
+      },
+      {
+        "label": "SEC Nigeria: digital asset rules",
+        "url": "https://home.sec.gov.ng/documents/8/Rules-on-Issuance-Offering-and-Custody-of-Digital-Assets.pdf"
+      }
+    ]
+  },
   "role": "Smart contracts and security review",
   "stack": "Solidity · Foundry · OpenZeppelin · Chainlink · Optimism Sepolia",
   "order": 2,
   "diagrams": [
-    { "file": "netzence/nst/01", "title": "Where the 1 billion tokens go" },
-    { "file": "netzence/nst/02", "title": "Two ways to buy: public sale and SAFT" }
+    {
+      "file": "netzence/nst/01",
+      "title": "Where the 1 billion tokens go"
+    },
+    {
+      "file": "netzence/nst/02",
+      "title": "Two ways to buy: public sale and SAFT"
+    }
   ]
 }

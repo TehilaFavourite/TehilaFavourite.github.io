@@ -1,11 +1,49 @@
 {
   "company": "shape-rotator",
   "name": "Prrr Oracle",
+  "tagline": "A Solidity implementation of Prrr, a randomised reward mechanism for oracle reporters.",
+  "summary": "A hackathon implementation, with one teammate, of the reward mechanism from Prrr, a peer-reviewed paper later published at IEEE S&P 2026. Each oracle report receives a private random value derived from the report and a validator secret; the top reporter earns the gap between the two highest values and the validator earns the second. The substance of the work was making the paper's guarantees hold in fixed-point EVM arithmetic and checkable at deployment.",
+  "highlights": [
+    {
+      "title": "On-chain sampling",
+      "text": "u = H(report ‖ S) is mapped to [0, 1) in 18-decimal fixed point, and value = rmin + (−ln(1 − u)) / λ is computed with a range-reduced series for ln, clamped so that 1 − u never rounds to zero."
+    },
+    {
+      "title": "Linear-time settlement",
+      "text": "A single pass recomputes every value from the revealed secret, tracks the top two, and verifies that the validator included the correct reports."
+    },
+    {
+      "title": "Incentive invariants as code",
+      "text": "Deploy-time checks enforce λ > 1/rmin, keeping the expected publisher pool below the validator's floor so publishers cannot bribe the validator to censor a report. The pool is independent of the number of reporters, so more reporters never dilute it."
+    },
+    {
+      "title": "An alternative distribution",
+      "text": "A polarised variant pays rmax with probability p ≤ 1/Nmax, bounding the worst-case payout at the cost of fixing the maximum number of reporters in advance."
+    }
+  ],
+  "context": {
+    "text": [
+      "Prrr (Personal Random Rewards for Reporting) is by Hongyin Chen, Yubin Ke, Xiaotie Deng and Ittay Eyal, and was published at the 2026 IEEE Symposium on Security and Privacy. It targets the trade-off every reporting protocol faces: a small set of trusted publishers is a centralisation risk, while open publication floods the chain with redundant reports.",
+      "The authors prove that no mechanism rewarding reports symmetrically can escape that trade-off. Prrr breaks the symmetry deliberately by giving each report a random personal value and settling second-price style, and they show that following the protocol is a subgame-perfect Nash equilibrium that resists collusion and Sybil attacks."
+    ],
+    "sources": [
+      {
+        "label": "arXiv 2511.12626",
+        "url": "https://arxiv.org/abs/2511.12626"
+      }
+    ]
+  },
   "role": "Research and smart contracts, written with one teammate",
   "stack": "Solidity 0.8.24 · Foundry · OpenZeppelin · fixed-point maths",
   "order": 1,
   "diagrams": [
-    { "file": "shape-rotator/prrr-oracle/01", "title": "One reporting epoch" },
-    { "file": "shape-rotator/prrr-oracle/02", "title": "Inside the value library" }
+    {
+      "file": "shape-rotator/prrr-oracle/01",
+      "title": "One reporting epoch"
+    },
+    {
+      "file": "shape-rotator/prrr-oracle/02",
+      "title": "Inside the value library"
+    }
   ]
 }

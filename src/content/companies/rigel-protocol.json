@@ -1,6 +1,7 @@
 {
   "name": "Rigel Protocol",
-  "summary": "DeFi products on BNB Smart Chain and Polygon.",
-  "role": "",
-  "order": 1
+  "summary": "DeFi protocol on BNB Smart Chain and Polygon built around the RGP token. I led smart contract engineering across its products, from the leverage exchange (over $18M in TVL) to its AMM, P2P marketplace and gifting dapp.",
+  "order": 1,
+  "role": "Lead Smart Contract Engineer",
+  "period": "Sep 2020 – Aug 2022"
 }

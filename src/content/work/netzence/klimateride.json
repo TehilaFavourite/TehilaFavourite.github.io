@@ -1,12 +1,57 @@
 {
   "company": "netzence",
   "name": "KlimateRide",
+  "tagline": "Ride-hailing with per-trip emissions accounting and on-chain carbon retirement.",
+  "summary": "A ride-hailing platform, live in Abuja and Lagos since 2026, that computes emissions per trip from GPS telemetry and turns them into driver incentives and on-chain carbon retirements. Riders and drivers never touch a wallet: drivers receive CCRTe, a Naira-denominated incentive priced off the CCRT token, while KlimateRide holds CCRT inventory and retires it on-chain against non-EV trips. I owned the live-map architecture and the blockchain integration, where payout correctness was the overriding requirement.",
+  "highlights": [
+    {
+      "title": "Ledger-first payouts",
+      "text": "Idempotent crediting, double-credit protection across network failures, a 7-day payout cycle, and daily reconciliation of on-chain transfers and retirements against the internal inventory ledger, with gaps flagged and re-syncable. Covered by an 87-case test suite."
+    },
+    {
+      "title": "Emissions from noisy telemetry",
+      "text": "Each trace is filtered for accuracy, impossible speeds and jumps, stationary periods are zeroed, the path is RTS-smoothed and road-matched with OSRM and Google Roads. A disagreement above 10% routes the trip to review, and spoofing patterns lock the record out of CCRT processing."
+    },
+    {
+      "title": "Fair attribution on shared rides",
+      "text": "Boarding and alighting are PIN-timestamped, and each segment's emissions are divided by the riders on board for that segment."
+    },
+    {
+      "title": "A real-time map built for scale",
+      "text": "Designed for 100,000+ concurrent users and under one second from driver to rider: MQTT over AWS IoT for ingest with offline queuing, Redis GEO for sub-millisecond nearest-driver search, Tile38 geofences and Ably for fan-out."
+    },
+    {
+      "title": "Cost-aware matching",
+      "text": "Shared-ride matching applies H3 cell, bearing and detour filters before any paid routing call, removing over 95% of candidate pairs. This was part of the mapping cost-reduction plan I presented to leadership."
+    }
+  ],
+  "context": {
+    "text": [
+      "KlimateRide is Netzence's mobility platform. Driver onboarding ran across Abuja and Lagos in June 2026, when the company announced it had exited beta with apps on the Google Play Store and Apple App Store, ahead of an official launch on 21 July 2026.",
+      "Its pitch to drivers is a lower commission than the 20–30% typical of the market, plus route optimisation and safety features: identity verification, real-time trip monitoring, SOS and trip sharing. The emissions accounting and CCRT layer described here is what separates it from other ride-hailing apps."
+    ],
+    "sources": [
+      {
+        "label": "Vanguard, June 2026",
+        "url": "https://www.vanguardngr.com/2026/06/klimateride-expands-reach-as-driver-registration-hits-milestone/"
+      }
+    ]
+  },
   "role": "Map lead (research & architecture) and blockchain integration",
   "stack": "Google Maps SDK · AWS IoT MQTT, plus Ably for server → app · Redis GEO · Tile38 · OSRM · Python",
   "order": 3,
   "diagrams": [
-    { "file": "netzence/klimateride/01", "title": "From a trip to a carbon record" },
-    { "file": "netzence/klimateride/02", "title": "Live map architecture" },
-    { "file": "netzence/klimateride/03", "title": "Shared rides and the carbon maths" }
+    {
+      "file": "netzence/klimateride/01",
+      "title": "From a trip to a carbon record"
+    },
+    {
+      "file": "netzence/klimateride/02",
+      "title": "Live map architecture"
+    },
+    {
+      "file": "netzence/klimateride/03",
+      "title": "Shared rides and the carbon maths"
+    }
   ]
 }
