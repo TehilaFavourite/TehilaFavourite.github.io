@@ -2,59 +2,59 @@
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import SecurityRow from '../components/SecurityRow.astro';
+import ArticleRow from '../components/ArticleRow.astro';
 import { getSecurity, securityTypes } from '../lib/content';
+import { getWriteups } from '../lib/writing';
 
 const entries = await getSecurity();
-const totals = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
-for (const e of entries) {
-  if (!e.data.severity) continue;
-  for (const k of Object.keys(totals) as (keyof typeof totals)[]) totals[k] += e.data.severity[k];
-}
-const findings = Object.values(totals).reduce((a, b) => a + b, 0);
+const writeups = await getWriteups();
+// Sections with nothing to show are left out.
+const sections = securityTypes
+  .map((t) => ({
+    ...t,
+    list: entries.filter((e) => e.data.type === t.type),
+    articles: t.type === 'writeup' ? writeups : [],
+  }))
+  .filter((s) => s.list.length || s.articles.length);
 ---
 
-<Base title="Security" description="Smart contract audits, contest results, vulnerability write-ups and open-source security work by Favour Ajaye.">
+<Base title="Security" description="Smart contract audits, contest results and vulnerability write-ups by Favour Ajaye.">
   <header class="page-head">
     <p class="crumbs">Security</p>
     <h1>Audits and security work</h1>
     <p>
-      Contest results, audit reports, vulnerability write-ups and open-source security contributions. Private reports
-      are listed at summary level only.
-    </p>
-    <p class="meta tally tabular">
-      {entries.length} entries · {findings} findings reported · C {totals.critical} · H {totals.high} · M {totals.medium} · L {totals.low} · I {totals.info}
+      Contest results, audit reports and vulnerability write-ups. Private reports are listed at summary level only.
     </p>
   </header>
 
   {
-    securityTypes.map((t, i) => {
-      const list = entries.filter((e) => e.data.type === t.type);
-      return (
-        <section class="sec" aria-labelledby={`h-${t.type}`}>
-          <SectionHead id={`h-${t.type}`} num={String(i + 1).padStart(2, '0')} title={t.name} />
-          {list.length ? (
-            <>
-              <div class="row cols label" aria-hidden="true">
-                <span class="c-2">Date</span>
-                <span class="c-6">Engagement</span>
-                <span class="c-3">Findings</span>
-                <span class="c-1 c-end">Link</span>
-              </div>
-              <ul class="rows">{list.map((e) => <SecurityRow entry={e} />)}</ul>
-            </>
-          ) : (
-            <p class="empty">{t.empty}</p>
-          )}
-        </section>
-      );
-    })
+    sections.map((s, i) => (
+      <section class="sec" aria-labelledby={`h-${s.type}`}>
+        <SectionHead
+          id={`h-${s.type}`}
+          num={String(i + 1).padStart(2, '0')}
+          title={s.name}
+          href={s.articles.length ? '/writing' : undefined}
+          linkText="All writing"
+        />
+        {s.list.length > 0 && (
+          <>
+            <div class="row cols label" aria-hidden="true">
+              <span class="c-2">Date</span>
+              <span class="c-6">Engagement</span>
+              <span class="c-3">Result</span>
+              <span class="c-1 c-end">Link</span>
+            </div>
+            <ul class="rows">{s.list.map((e) => <SecurityRow entry={e} />)}</ul>
+          </>
+        )}
+        {s.articles.length > 0 && <ul class="rows">{s.articles.map((a) => <ArticleRow article={a} />)}</ul>}
+      </section>
+    ))
   }
 </Base>
 
 <style>
-  .tally {
-    margin-top: 18px;
-  }
   .cols {
     padding-bottom: 6px;
   }

@@ -26,7 +26,7 @@
     },
     {
       "title": "Assurance",
-      "text": "I led the pre-launch security review: 35 findings across five contracts, including 6 critical and 8 high, all remediated and each pinned by a proof-of-concept regression test. I also built the SEC's administration dashboard."
+      "text": "I led the pre-launch security review of five contracts. Every finding was remediated and each is pinned by a proof-of-concept regression test. I also built the SEC's administration dashboard."
     }
   ],
   "context": {

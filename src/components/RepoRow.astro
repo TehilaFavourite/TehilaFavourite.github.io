@@ -13,6 +13,8 @@ const page = repo.diagrams.length ? `/projects/${repo.slug}` : '';
     <div class="c-7 main">
       <h3 class="title mono-title">{page ? <a href={page}>{repo.name}</a> : repo.name}</h3>
       <p>{repo.description}</p>
+      {repo.notice && <p class="notice">{repo.notice}</p>}
+      {repo.more && <p class="meta"><a href={repo.more.url}>{repo.more.label} →</a></p>}
     </div>
     <p class="c-2 meta">{repo.stack || repo.language}</p>
     <p class="c-1 c-end meta links">
@@ -32,6 +34,14 @@ const page = repo.diagrams.length ? `/projects/${repo.slug}` : '';
     font-family: var(--mono);
     font-size: 1.0625rem;
     font-weight: 500;
+  }
+  .notice {
+    margin-top: 4px;
+    padding-left: 10px;
+    border-left: 2px solid var(--rule-strong);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink);
   }
   .status::before {
     content: '';

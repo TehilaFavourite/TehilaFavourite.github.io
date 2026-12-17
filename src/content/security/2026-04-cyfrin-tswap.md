@@ -5,6 +5,7 @@ type: report
 label: Practice audit – Cyfrin Updraft
 platform: Cyfrin Updraft
 role: Auditor
-status: pending
+status: unpublished
+result: Practice audit, report not published
 tags: [Solidity, AMM, Foundry]
 ---

@@ -6,11 +6,27 @@ export interface Repo {
   description: string;
   language: string;
   stack: string;
-  status: 'active' | 'complete' | 'learning';
+  status: 'active' | 'in progress' | 'complete' | 'learning';
   url: string;
   demo: string;
   updated?: string;
   diagrams: { file: string; title: string }[];
+  // A caveat shown under the description, such as an audit warning.
+  notice: string;
+  // An extra link shown under the description.
+  more?: { label: string; url: string };
+}
+
+// One entry in src/data/projects.json. The list order is the display order.
+interface RepoConfig {
+  repo: string;
+  description: string;
+  stack: string;
+  status: string;
+  demo: string;
+  diagrams?: Repo['diagrams'];
+  notice?: string;
+  more?: Repo['more'];
 }
 
 async function fetchRepo(repo: string) {
@@ -28,7 +44,7 @@ let cached: Promise<Repo[]> | undefined;
 
 export function getRepos(): Promise<Repo[]> {
   cached ??= Promise.all(
-    config.repos.map(async (r) => {
+    (config.repos as RepoConfig[]).map(async (r) => {
       let gh: Record<string, any> = {};
       try {
         gh = await fetchRepo(r.repo);
@@ -45,7 +61,9 @@ export function getRepos(): Promise<Repo[]> {
         url: gh.html_url ?? `https://github.com/${config.github}/${r.repo}`,
         demo: r.demo || gh.homepage || '',
         updated: gh.pushed_at?.slice(0, 10),
-        diagrams: 'diagrams' in r ? r.diagrams : [],
+        diagrams: r.diagrams ?? [],
+        notice: r.notice ?? '',
+        more: r.more,
       };
     }),
   );

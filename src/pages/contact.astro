@@ -5,11 +5,11 @@ import site from '../data/site.json';
 const links = Object.values(site.links).filter((l) => l.url);
 ---
 
-<Base title="Contact" description="Contact Favour (Ugbedeojo) Ajaye for smart contract security reviews and Rust work.">
+<Base title="Contact" description="Contact Favour (Ugbedeojo) Ajaye for smart contract and blockchain engineering roles, security reviews and Rust work.">
   <header class="page-head">
     <p class="crumbs">Contact</p>
     <h1>Contact</h1>
-    <p>For audits, security reviews and Rust roles, email is best.</p>
+    <p>For smart contract and blockchain engineering roles, audits and security reviews, and Rust roles, email is best.</p>
   </header>
 
   <section class="sec">
@@ -22,6 +22,10 @@ const links = Object.values(site.links).filter((l) => l.url);
           <dd><a href={l.url}>{l.handle || l.url.replace(/^https?:\/\//, '')}</a></dd>
         </div>
       ))}
+      <div>
+        <dt class="label">Location</dt>
+        <dd>{site.location}</dd>
+      </div>
       <div>
         <dt class="label">CV</dt>
         <dd>{site.cv ? <a href={site.cv}>Download (PDF)</a> : <span class="meta">On request by email</span>}</dd>

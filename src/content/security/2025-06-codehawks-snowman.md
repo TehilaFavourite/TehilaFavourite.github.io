@@ -5,6 +5,7 @@ type: contest
 label: First Flight
 platform: CodeHawks
 role: Independent auditor
-status: pending
+status: unpublished
+result: Contest closed
 tags: [Solidity, Foundry, Merkle proofs]
 ---

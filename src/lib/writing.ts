@@ -10,6 +10,17 @@ export interface Article {
   excerpt: string;
   categories: string[];
   topic: string;
+  // Set when the title matches a series rule in feeds.json.
+  // label is the title without the series name and part number, for series lists.
+  series?: { name: string; part: number; label: string };
+  // A page on this site that goes with the article, set in feeds.json.
+  tool?: { href: string; label: string };
+}
+
+export interface Series {
+  name: string;
+  topic: string;
+  parts: Article[];
 }
 
 type Raw = Omit<Article, 'topic'>;
@@ -62,11 +73,53 @@ function topicOf(a: Raw): string {
   return 'Other';
 }
 
+// The checklist posts use keycap emoji and uneven casing on Medium. Shown as
+// "Smart Contract Security Checklist 1 (Attacker’s Mindset): …" here.
+function displayTitle(title: string): string {
+  return title.replace(
+    /^smart contract security checklist\s*(\d+)\uFE0F?\u20E3?\s*[—–-]?\s*/i,
+    'Smart Contract Security Checklist $1 ',
+  );
+}
+
+// A series rule is a title pattern whose first capture group is the part number.
+// Its optional trim pattern removes the series name and numbering from the title.
+function seriesOf(title: string): Article['series'] {
+  for (const s of config.series as { name: string; title: string; trim?: string }[]) {
+    const part = title.match(new RegExp(s.title, 'i'))?.[1];
+    if (!part) continue;
+    const label = s.trim ? title.replace(new RegExp(s.trim, 'gi'), '').trim() : title;
+    return { name: s.name, part: Number(part), label: label || title };
+  }
+}
+
+function toolOf(url: string): Article['tool'] {
+  const t = (config.tools as { post: string; href: string; label: string }[]).find((t) => postId(t.post) === postId(url));
+  return t && { href: t.href, label: t.label };
+}
+
 let cached: Promise<Article[]> | undefined;
 
 export function getArticles(): Promise<Article[]> {
   cached ??= load();
   return cached;
+}
+
+// Each series with its posts in reading order, part 1 first.
+export async function getSeries(): Promise<Series[]> {
+  const articles = await getArticles();
+  return (config.series as { name: string }[])
+    .map(({ name }) => {
+      const parts = articles.filter((a) => a.series?.name === name).sort((a, b) => a.series!.part - b.series!.part);
+      return { name, topic: parts[0]?.topic ?? '', parts };
+    })
+    .filter((s) => s.parts.length > 1);
+}
+
+// Security articles shown as write-ups on /security, minus the ones listed in writeupsExclude.
+export async function getWriteups(): Promise<Article[]> {
+  const excluded = new Set((config.writeupsExclude as string[]).map(postId));
+  return (await getArticles()).filter((a) => a.topic === 'Smart Contract Security' && !excluded.has(postId(a.url)));
 }
 
 // Medium post URLs end in a hex id, which survives title and slug edits.
@@ -135,6 +188,7 @@ async function load(): Promise<Article[]> {
   }
 
   return [...seen.values()]
-    .map((a) => ({ ...a, topic: topicOf(a) }))
+    .map((a) => ({ ...a, title: displayTitle(a.title), topic: topicOf(a) }))
+    .map((a) => ({ ...a, series: seriesOf(a.title), tool: toolOf(a.url) }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }

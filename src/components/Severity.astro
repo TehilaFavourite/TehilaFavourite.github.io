@@ -1,9 +1,8 @@
 ---
 interface Props {
-  counts?: { critical: number; high: number; medium: number; low: number; info: number };
-  pending?: boolean;
+  counts: { critical: number; high: number; medium: number; low: number; info: number };
 }
-const { counts, pending = false } = Astro.props;
+const { counts } = Astro.props;
 const cells = [
   ['C', 'Critical', 'critical'],
   ['H', 'High', 'high'],
@@ -13,22 +12,16 @@ const cells = [
 ] as const;
 ---
 
-{
-  counts ? (
-    <dl class="sev">
-      {cells.map(([abbr, name, key]) => (
-        <div class={counts[key] ? '' : 'zero'}>
-          <dt>
-            <abbr title={name}>{abbr}</abbr>
-          </dt>
-          <dd>{counts[key]}</dd>
-        </div>
-      ))}
-    </dl>
-  ) : (
-    <p class="meta">{pending ? 'Results pending' : 'No findings listed'}</p>
-  )
-}
+<dl class="sev">
+  {cells.map(([abbr, name, key]) => (
+    <div class={counts[key] ? '' : 'zero'}>
+      <dt>
+        <abbr title={name}>{abbr}</abbr>
+      </dt>
+      <dd>{counts[key]}</dd>
+    </div>
+  ))}
+</dl>
 
 <style>
   .sev {

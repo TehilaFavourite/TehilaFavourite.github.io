@@ -32,10 +32,10 @@ export async function getSecurity() {
 }
 
 export const securityTypes = [
-  { type: 'contest', name: 'Competitive audits', empty: 'No contest results published yet.' },
-  { type: 'report', name: 'Audit reports', empty: 'No audit reports published yet.' },
-  { type: 'writeup', name: 'Vulnerability write-ups', empty: 'No write-ups published yet. They appear here after disclosure.' },
-  { type: 'oss', name: 'Open-source security contributions', empty: 'No open-source security contributions listed yet.' },
+  { type: 'contest', name: 'Competitive audits' },
+  { type: 'report', name: 'Audit reports' },
+  { type: 'writeup', name: 'Vulnerability write-ups' },
+  { type: 'oss', name: 'Open-source security contributions' },
 ] as const;
 
 export function formatDate(d: Date | string, style: 'month' | 'day' = 'month'): string {

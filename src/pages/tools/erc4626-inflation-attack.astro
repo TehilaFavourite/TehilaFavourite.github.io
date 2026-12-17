@@ -1,0 +1,603 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import { getArticles } from '../../lib/writing';
+import { MAX_OFFSET } from '../../lib/erc4626.js';
+
+const href = '/tools/erc4626-inflation-attack';
+const article = (await getArticles()).find((a) => a.tool?.href === href);
+
+// offset '' means a plain vault with no virtual shares.
+const presets = [
+  { name: 'Full theft', a: '1', d: '10000', v: '10000', offset: '' },
+  { name: 'Partial theft', a: '1', d: '5000', v: '10000', offset: '' },
+  { name: 'Offset 0', a: '1', d: '10000', v: '10000', offset: '0' },
+  { name: 'Offset 3', a: '1', d: '10000', v: '10000', offset: '3' },
+];
+const first = presets[0];
+
+const amounts = [
+  { id: 'a', label: "Attacker's initial deposit", value: first.a },
+  { id: 'd', label: "Attacker's donation", value: first.d },
+  { id: 'v', label: "Victim's deposit", value: first.v },
+];
+
+const parts = [
+  ['numerator', 'Numerator'],
+  ['denominator', 'Denominator'],
+  ['quotient', 'Quotient'],
+  ['remainder', 'Remainder'],
+];
+const steps = [
+  {
+    title: 'Attacker deposits',
+    text: 'The vault is empty. The attacker deposits and receives the first shares.',
+    divisions: [{ id: 'attackerMint', label: '' }],
+    state: 'afterAttackerDeposit',
+  },
+  {
+    title: 'Attacker donates',
+    text: "The attacker transfers tokens straight to the vault's address. The vault's assets rise and no shares are minted, so each existing share is now worth more.",
+    divisions: [],
+    state: 'afterDonation',
+  },
+  {
+    title: 'Victim deposits',
+    text: "The victim's deposit is converted to shares at the inflated price.",
+    divisions: [{ id: 'victimMint', label: '' }],
+    state: 'afterVictimDeposit',
+  },
+  {
+    title: 'What each can redeem',
+    text: "Each party's whole share balance, priced at the state after the victim's deposit.",
+    divisions: [
+      { id: 'attackerRedeem', label: 'Attacker' },
+      { id: 'victimRedeem', label: 'Victim' },
+    ],
+    state: '',
+  },
+];
+---
+
+<Base
+  title="ERC-4626 inflation attack calculator"
+  image="/og-erc4626-inflation-attack.png"
+  description="Work through the ERC-4626 inflation attack with your own numbers: shares minted to the victim, the integer division line by line, and what each party can redeem."
+>
+  <header class="page-head">
+    <p class="crumbs">Tools / ERC-4626 inflation attack</p>
+    <h1>ERC-4626 inflation attack calculator</h1>
+    <p>
+      An attacker makes the first deposit into an empty vault, then donates tokens to it so that the next depositor's
+      shares round down. Enter the three amounts to see the division that decides how many shares the victim gets.
+    </p>
+    {article && <p class="meta">Background: <a href={article.url}>{article.title}</a></p>}
+  </header>
+
+  <div class="calc">
+    <noscript><p class="empty">This calculator needs JavaScript to run.</p></noscript>
+
+    <section class="sec" aria-labelledby="h-inputs">
+      <SectionHead id="h-inputs" num="01" title="Inputs" />
+
+      <div class="presets" role="group" aria-label="Presets">
+        {
+          presets.map((p) => (
+            <button type="button" aria-pressed="false" data-a={p.a} data-d={p.d} data-v={p.v} data-offset={p.offset}>
+              {p.name}
+            </button>
+          ))
+        }
+      </div>
+
+      <form class="fields" novalidate>
+        {
+          amounts.map((f) => (
+            <div class="field">
+              <label class="label" for={`f-${f.id}`}>{f.label}</label>
+              <input
+                id={`f-${f.id}`}
+                name={f.id}
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                spellcheck="false"
+                value={f.value}
+                aria-describedby={`e-${f.id}`}
+              />
+              <p class="error meta" id={`e-${f.id}`} hidden></p>
+            </div>
+          ))
+        }
+        <div class="field toggle">
+          <label class="check" for="f-on">
+            <input id="f-on" name="on" type="checkbox" />
+            <span>Virtual shares with a decimals offset</span>
+          </label>
+        </div>
+        <div class="field">
+          <label class="label" for="f-offset">Decimals offset (0 to {MAX_OFFSET})</label>
+          <input
+            id="f-offset"
+            name="offset"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            value="0"
+            disabled
+            aria-describedby="e-offset"
+          />
+          <p class="error meta" id="e-offset" hidden></p>
+        </div>
+      </form>
+      <p class="error meta" id="e-form" hidden></p>
+      <p class="summary" role="status" data-out="summary"></p>
+    </section>
+
+    <div data-out="result" hidden>
+      <section class="sec" aria-labelledby="h-working">
+        <SectionHead id="h-working" num="02" title="Working" />
+        <ol class="rows">
+          {
+            steps.map((s, i) => (
+              <li>
+                <div class="row">
+                  <p class="c-2 meta">Step {i + 1}</p>
+                  <div class="c-10 step">
+                    <h3 class="title">{s.title}</h3>
+                    <p class="text">{s.text}</p>
+                    {s.divisions.map((d) => (
+                      <div class="division" data-div={d.id}>
+                        {d.label && <h4 class="label">{d.label}</h4>}
+                        <p class="formula" data-k="formula" />
+                        <dl class="work">
+                          {parts.map(([k, name]) => (
+                            <div class={k}>
+                              <dt class="label">{name}</dt>
+                              <dd>
+                                <span class="num" data-k={k} />
+                                {k === 'remainder' && <span class="note" data-k="note" />}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    ))}
+                    {s.state && <p class="state meta" data-state={s.state} />}
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="sec" aria-labelledby="h-result">
+        <SectionHead id="h-result" num="03" title="Result" />
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="h-result">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><span class="label">Party</span></th>
+                <th scope="col"><span class="label">Shares</span></th>
+                <th scope="col"><span class="label">Paid</span></th>
+                <th scope="col"><span class="label">Redeemable</span></th>
+                <th scope="col"><span class="label">Net</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                ['attacker', 'victim'].map((who) => (
+                  <tr>
+                    <th scope="row">{who === 'attacker' ? 'Attacker' : 'Victim'}</th>
+                    {['shares', 'paid', 'redeemable', 'net'].map((k) => <td data-cell={`${who}.${k}`} />)}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="unclaimed">
+          <span class="label">Unclaimed</span>
+          <span class="num" data-out="unclaimed"></span>
+          <span class="note">Assets left in the vault that neither party can redeem at this state.</span>
+        </p>
+        <p class="aside">At offset 0 the attacker cannot profit from the attack. A larger offset mainly reduces what the victim loses to rounding.</p>
+      </section>
+    </div>
+
+    <section class="sec" aria-labelledby="h-limits">
+      <SectionHead id="h-limits" num="04" title="What this model covers" />
+      <p class="limits">
+        Amounts are in the token's smallest unit. Redemptions are previews at the state after the victim's deposit, not
+        a sequence of withdrawals. There are no fees and no yield, and there is one victim. A deposit that mints zero
+        shares is allowed, although some vaults revert in that case.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { simulate, MAX_OFFSET, UINT256_MAX } from '../../lib/erc4626.js';
+
+  type Division = { rule: string; x: bigint; y: bigint; numerator: bigint; denominator: bigint; quotient: bigint; remainder: bigint };
+  type State = { totalAssets: bigint; totalSupply: bigint };
+
+  const root = document.querySelector<HTMLElement>('.calc')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const amounts = ['a', 'd', 'v'].map((id) => $<HTMLInputElement>(`#f-${id}`));
+  const toggle = $<HTMLInputElement>('#f-on');
+  const offsetInput = $<HTMLInputElement>('#f-offset');
+  const presets = [...root.querySelectorAll<HTMLButtonElement>('.presets button')];
+  const result = $('[data-out="result"]');
+  const summary = $('[data-out="summary"]');
+  const formError = $('#e-form');
+
+  const fmt = (n: bigint) => n.toLocaleString('en-GB');
+  const signed = (n: bigint) => (n > 0n ? `+${fmt(n)}` : n < 0n ? `−${fmt(-n)}` : '0');
+  // Commas, underscores and spaces are accepted as digit separators.
+  const clean = (s: string) => s.replace(/[,_\s]/g, '');
+
+  function setError(input: HTMLInputElement, message: string) {
+    const el = $(`#e-${input.name}`);
+    el.textContent = message;
+    el.hidden = !message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function readAmount(input: HTMLInputElement): bigint | null {
+    const raw = clean(input.value);
+    let message = '';
+    if (raw === '') message = 'Enter a whole number, 0 or more.';
+    else if (!/^\d+$/.test(raw)) message = 'Use digits only. Amounts are whole numbers in the smallest unit.';
+    else if (BigInt(raw) > UINT256_MAX) message = 'Too large to fit in a uint256.';
+    setError(input, message);
+    return message ? null : BigInt(raw);
+  }
+
+  function readOffset(): number | null | undefined {
+    if (!toggle.checked) {
+      setError(offsetInput, '');
+      return null;
+    }
+    const raw = offsetInput.value.trim();
+    const ok = /^\d+$/.test(raw) && Number(raw) <= MAX_OFFSET;
+    setError(offsetInput, ok ? '' : `Enter a whole number from 0 to ${MAX_OFFSET}.`);
+    return ok ? Number(raw) : undefined;
+  }
+
+  // Formula and operands for one division, written the way the vault computes it.
+  function describe(kind: 'mint' | 'redeem', s: Division, before: State, virtualShares: bigint) {
+    const expand = (a: bigint, b: bigint) => `${fmt(a)} + ${fmt(b)}`;
+    if (s.rule === 'first-deposit') {
+      return { formula: 'No shares exist yet, so shares = assets.', y: fmt(s.y), denominator: fmt(s.denominator) };
+    }
+    if (s.rule === 'no-shares') {
+      return { formula: 'No shares exist, so there is nothing to redeem.', y: fmt(s.y), denominator: fmt(s.denominator) };
+    }
+    if (s.rule === 'virtual') {
+      return kind === 'mint'
+        ? {
+            formula: 'shares = assets × (totalSupply + virtual shares) ÷ (totalAssets + 1), rounded down',
+            y: `(${expand(before.totalSupply, virtualShares)})`,
+            denominator: `${expand(before.totalAssets, 1n)} = ${fmt(s.denominator)}`,
+          }
+        : {
+            formula: 'assets = shares × (totalAssets + 1) ÷ (totalSupply + virtual shares), rounded down',
+            y: `(${expand(before.totalAssets, 1n)})`,
+            denominator: `${expand(before.totalSupply, virtualShares)} = ${fmt(s.denominator)}`,
+          };
+    }
+    return kind === 'mint'
+      ? { formula: 'shares = assets × totalSupply ÷ totalAssets, rounded down', y: fmt(s.y), denominator: fmt(s.denominator) }
+      : { formula: 'assets = shares × totalAssets ÷ totalSupply, rounded down', y: fmt(s.y), denominator: fmt(s.denominator) };
+  }
+
+  function showDivision(id: string, kind: 'mint' | 'redeem', s: Division, before: State, virtualShares: bigint) {
+    const box = $(`[data-div="${id}"]`);
+    const set = (k: string, text: string) => (box.querySelector<HTMLElement>(`[data-k="${k}"]`)!.textContent = text);
+    const d = describe(kind, s, before, virtualShares);
+    set('formula', d.formula);
+    set('numerator', `${fmt(s.x)} × ${d.y} = ${fmt(s.numerator)}`);
+    set('denominator', d.denominator);
+    set('quotient', `${fmt(s.quotient)} ${kind === 'mint' ? (s.quotient === 1n ? 'share minted' : 'shares minted') : 'redeemable'}`);
+    set('remainder', fmt(s.remainder));
+    const lost = `${fmt(s.remainder)} ÷ ${fmt(s.denominator)}`;
+    set(
+      'note',
+      s.remainder === 0n
+        ? 'Nothing is lost to rounding.'
+        : kind === 'mint'
+          ? `Discarded by rounding down: ${lost} of a share is paid for and not minted.`
+          : `Discarded by rounding down: ${lost} of one unit stays in the vault.`,
+    );
+  }
+
+  function update(writeUrl: boolean) {
+    const [a, d, v] = amounts.map(readAmount);
+    const offset = readOffset();
+    offsetInput.disabled = !toggle.checked;
+
+    let r: ReturnType<typeof simulate> | undefined;
+    formError.hidden = true;
+    if (a !== null && d !== null && v !== null && offset !== undefined) {
+      try {
+        r = simulate({ attackerDeposit: a, donation: d, victimDeposit: v, offset });
+      } catch {
+        formError.textContent = 'These amounts add up to more than a uint256 can hold. Use smaller numbers.';
+        formError.hidden = false;
+      }
+    }
+
+    const current = { a: clean(amounts[0].value), d: clean(amounts[1].value), v: clean(amounts[2].value), offset: toggle.checked ? offsetInput.value.trim() : '' };
+    for (const b of presets) {
+      const match = (['a', 'd', 'v', 'offset'] as const).every((k) => b.dataset[k] === current[k]);
+      b.setAttribute('aria-pressed', String(match));
+    }
+
+    result.hidden = !r;
+    if (!r) {
+      summary.textContent = 'Correct the inputs above to see the result.';
+      return;
+    }
+
+    const empty = { totalAssets: 0n, totalSupply: 0n };
+    const { steps, states } = r;
+    showDivision('attackerMint', 'mint', steps.attackerMint, empty, r.virtualShares);
+    showDivision('victimMint', 'mint', steps.victimMint, states.afterDonation, r.virtualShares);
+    showDivision('attackerRedeem', 'redeem', steps.attackerRedeem, states.afterVictimDeposit, r.virtualShares);
+    showDivision('victimRedeem', 'redeem', steps.victimRedeem, states.afterVictimDeposit, r.virtualShares);
+
+    for (const el of root.querySelectorAll<HTMLElement>('[data-state]')) {
+      const s = states[el.dataset.state as keyof typeof states];
+      el.textContent = `Vault after this step: totalAssets ${fmt(s.totalAssets)} · totalSupply ${fmt(s.totalSupply)}`;
+    }
+    for (const el of root.querySelectorAll<HTMLElement>('[data-cell]')) {
+      const [who, key] = el.dataset.cell!.split('.') as ['attacker' | 'victim', 'shares' | 'paid' | 'redeemable' | 'net'];
+      el.textContent = key === 'net' ? signed(r[who].net) : fmt(r[who][key]);
+    }
+    $('[data-out="unclaimed"]').textContent = fmt(r.unclaimed);
+    summary.textContent = `The victim receives ${fmt(r.victim.shares)} share${r.victim.shares === 1n ? '' : 's'}. Attacker net ${signed(r.attacker.net)}, victim net ${signed(r.victim.net)}.`;
+
+    if (writeUrl) {
+      const url = new URL(location.href);
+      url.search = '';
+      url.searchParams.set('a', current.a);
+      url.searchParams.set('d', current.d);
+      url.searchParams.set('v', current.v);
+      if (toggle.checked) url.searchParams.set('offset', current.offset);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  function fill(values: { a?: string | null; d?: string | null; v?: string | null; offset?: string | null }) {
+    for (const input of amounts) {
+      const value = values[input.name as 'a' | 'd' | 'v'];
+      if (value != null) input.value = value;
+    }
+    toggle.checked = values.offset != null && values.offset !== '';
+    if (toggle.checked) offsetInput.value = values.offset!;
+  }
+
+  // A linked scenario arrives as ?a=&d=&v= with an optional &offset=.
+  const params = new URLSearchParams(location.search);
+  if (['a', 'd', 'v', 'offset'].some((k) => params.has(k))) {
+    fill({ a: params.get('a'), d: params.get('d'), v: params.get('v'), offset: params.get('offset') });
+  }
+  update(false);
+
+  $('.fields').addEventListener('input', () => update(true));
+  $('.fields').addEventListener('submit', (e) => e.preventDefault());
+  for (const b of presets) {
+    b.addEventListener('click', () => {
+      fill(b.dataset);
+      update(true);
+    });
+  }
+</script>
+
+<style>
+  .calc [hidden] {
+    display: none !important;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .presets button {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-2);
+    background: none;
+    border: 1px solid var(--rule);
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .presets button:hover {
+    border-color: var(--ink);
+  }
+  .presets button[aria-pressed='true'] {
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--accent-line);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px var(--col-gap);
+    align-items: start;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  .toggle {
+    grid-column: span 2;
+    align-self: end;
+    padding-bottom: 8px;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  input[type='text'] {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 0.9375rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 8px 10px;
+  }
+  input[type='text']:hover {
+    border-color: var(--ink);
+  }
+  input[type='text']:disabled {
+    color: var(--muted);
+    border-color: var(--rule);
+    background: none;
+  }
+  input[aria-invalid='true'] {
+    border-color: var(--ink);
+    box-shadow: inset 2px 0 0 var(--ink);
+  }
+  .error {
+    color: var(--ink);
+  }
+  .summary {
+    margin-top: 22px;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .step {
+    display: grid;
+    gap: 10px;
+  }
+  .text {
+    color: var(--ink-2);
+  }
+  .division {
+    display: grid;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .formula {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink-2);
+    max-width: none;
+  }
+  .work {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .work > div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 12px;
+    padding-block: 7px;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+  .work dd {
+    margin: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .num {
+    font-family: var(--mono);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .work .remainder {
+    padding-left: 10px;
+    border-left: 2px solid var(--accent-line);
+    background: var(--surface);
+  }
+  .work .remainder .num {
+    font-weight: 500;
+    font-size: var(--step-1);
+  }
+  .note {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+  .state {
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 9px 16px 9px 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: right;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  th:first-child {
+    text-align: left;
+  }
+  tbody th {
+    font-family: var(--sans);
+    font-weight: 600;
+  }
+  thead th {
+    border-top: 1px solid var(--rule);
+  }
+  .unclaimed {
+    display: grid;
+    grid-template-columns: 8rem auto 1fr;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding-block: 9px;
+    border-bottom: 1px solid var(--rule);
+    max-width: none;
+  }
+  .aside {
+    margin-top: 18px;
+    color: var(--ink-2);
+  }
+  .limits {
+    color: var(--ink-2);
+  }
+  @media (max-width: 760px) {
+    .fields {
+      grid-template-columns: 1fr;
+    }
+    .toggle {
+      grid-column: auto;
+      padding-bottom: 0;
+    }
+    .work > div {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .unclaimed {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

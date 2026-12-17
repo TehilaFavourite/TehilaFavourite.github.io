@@ -53,6 +53,19 @@ const { company: c, project: p } = Astro.props;
       <div><dt class="label">Company</dt><dd><a href={`/work/${c.slug}`}>{c.name}</a></dd></div>
       {p.role && <div><dt class="label">My role</dt><dd>{p.role}</dd></div>}
       <div><dt class="label">Stack</dt><dd class="meta">{p.stack}</dd></div>
+      {p.contracts.length > 0 && <div>
+        <dt class="label">Contracts</dt>
+        <dd>
+          <ul class="contracts">
+            {p.contracts.map((k) => (
+              <li>
+                <span>{k.label} · {k.chain}</span>
+                <a class="meta" href={k.url} rel="noopener" aria-label={`${k.label} on the ${k.chain} explorer, ${k.address}`}>{k.address}</a>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>}
       {p.diagrams.length > 0 && <div>
         <dt class="label">Diagrams</dt>
         <dd>
@@ -149,6 +162,20 @@ const { company: c, project: p } = Astro.props;
   .facts dd {
     margin: 0;
     font-size: 0.9375rem;
+  }
+  .contracts {
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .contracts li {
+    display: grid;
+    gap: 1px;
+  }
+  .contracts a {
+    overflow-wrap: anywhere;
   }
   .toc {
     margin: 2px 0 0;

@@ -19,8 +19,11 @@ const security = defineCollection({
     label: z.string().optional(),
     platform: z.string(),
     role: z.string(),
-    status: z.enum(['complete', 'pending']).default('complete'),
+    // 'unpublished' leaves the Link column blank instead of showing Private.
+    status: z.enum(['complete', 'unpublished']).default('complete'),
     severity: severity.optional(),
+    // Shown in the Result column when there are no severity counts.
+    result: z.string().optional(),
     scope: z.string().optional(),
     link: z.string().url().optional(),
     linkLabel: z.string().optional(),
@@ -61,6 +64,17 @@ const work = defineCollection({
       .optional(),
     role: z.string().optional(),
     stack: z.string(),
+    // Verified contract addresses, shown under Stack with a link to the block explorer.
+    contracts: z
+      .array(
+        z.object({
+          label: z.string(),
+          chain: z.string(),
+          address: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
+          url: z.string().url(),
+        }),
+      )
+      .default([]),
     order: z.number().default(0),
     diagrams: z.array(z.object({ file: z.string(), title: z.string() })).default([]),
   }),

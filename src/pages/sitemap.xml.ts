@@ -13,6 +13,7 @@ export const GET: APIRoute = async ({ site }) => {
     '/writing',
     '/about',
     '/contact',
+    '/tools/erc4626-inflation-attack',
     ...companies.flatMap((c) => [`/work/${c.slug}`, ...c.projects.map((p) => `/work/${c.slug}/${p.slug}`)]),
     ...repos.filter((r) => r.diagrams.length).map((r) => `/projects/${r.slug}`),
   ];

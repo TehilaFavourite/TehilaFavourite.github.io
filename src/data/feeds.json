@@ -21,6 +21,30 @@
     "https://favoriteblockchain.medium.com/are-you-up-for-a-challenge-7e9ff16f0910",
     "https://favoriteblockchain.medium.com/thank-you-wayne-c88c2ee4da79"
   ],
+  "writeupsExclude": [
+    "https://favoriteblockchain.medium.com/my-first-competitive-audit-experience-insights-from-first-flight-1069aa038fba",
+    "https://favoriteblockchain.medium.com/mastering-ethernaut-level-0-hello-ethernaut-f9e4346f497b",
+    "https://favoriteblockchain.medium.com/smart-contract-security-series-0d4357bc82f7"
+  ],
+  "tools": [
+    {
+      "post": "https://coinsbench.com/erc-4626-inflation-attack-and-how-to-mitigate-it-805414809969",
+      "href": "/tools/erc4626-inflation-attack",
+      "label": "Try the numbers in the calculator"
+    }
+  ],
+  "series": [
+    {
+      "name": "Smart Contract Security Checklist",
+      "title": "^smart contract security checklist (\\d+)",
+      "trim": "^smart contract security checklist \\d+\\s*(\\([^)]*\\))?\\s*:?\\s*"
+    },
+    {
+      "name": "Rust for Solidity Developers",
+      "title": "^rust for solidity developers.*article (\\d+)",
+      "trim": "^rust for solidity developers\\s*-\\s*|…?\\s*article \\d+\\s*$"
+    }
+  ],
   "topics": [
     {
       "name": "Rust for Solidity Developers",

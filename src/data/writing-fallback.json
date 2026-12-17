@@ -143,7 +143,7 @@
     "url": "https://favoriteblockchain.medium.com/functions-with-callback-a-big-contribution-to-reentrancy-attacks-88cde8df4319",
     "date": "2025-03-21",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "How functions that hand control to an external callback make reentrancy attacks possible.",
     "categories": []
   },
   {
@@ -151,7 +151,7 @@
     "url": "https://favoriteblockchain.medium.com/mastering-ethernaut-level-0-hello-ethernaut-f9e4346f497b",
     "date": "2024-10-30",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "A walkthrough of Ethernaut Level 0, Hello Ethernaut.",
     "categories": []
   },
   {
@@ -167,7 +167,7 @@
     "url": "https://favoriteblockchain.medium.com/understanding-the-ways-smart-contracts-call-each-other-7da68e744738",
     "date": "2024-03-18",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "The different ways one smart contract can call another.",
     "categories": []
   },
   {
@@ -175,7 +175,7 @@
     "url": "https://favoriteblockchain.medium.com/ethereum-got-a-makeover-the-decun-upgrade-explained-e1d3c7e6bb64",
     "date": "2024-03-14",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "What the Dencun upgrade changed on Ethereum.",
     "categories": []
   },
   {
@@ -183,7 +183,7 @@
     "url": "https://favoriteblockchain.medium.com/evm-storage-8c2186e0e7de",
     "date": "2024-02-29",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "How the EVM stores contract data.",
     "categories": []
   },
   {
@@ -191,7 +191,7 @@
     "url": "https://favoriteblockchain.medium.com/evm-memory-9f393ca0d635",
     "date": "2024-02-18",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "How memory works in the EVM.",
     "categories": []
   },
   {
@@ -199,7 +199,7 @@
     "url": "https://favoriteblockchain.medium.com/ethereum-virtual-machine-evm-in-simple-terms-735502778f65",
     "date": "2024-02-07",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "A plain-language introduction to the Ethereum Virtual Machine.",
     "categories": []
   },
   {
@@ -207,7 +207,7 @@
     "url": "https://favoriteblockchain.medium.com/calldata-in-solidity-92fdefe2e2c1",
     "date": "2023-10-21",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "What calldata is and how Solidity uses it.",
     "categories": []
   },
   {
@@ -215,7 +215,7 @@
     "url": "https://favoriteblockchain.medium.com/guidelines-on-becoming-a-blockchain-developer-in-2023-solidity-2922150f2f84",
     "date": "2023-10-21",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "A guide to becoming a Solidity blockchain developer, written in 2023.",
     "categories": []
   },
   {
@@ -223,7 +223,7 @@
     "url": "https://favoriteblockchain.medium.com/gas-optimization-in-solidity-89b0dc8d1e05",
     "date": "2023-07-25",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "Ways to reduce gas costs in Solidity contracts.",
     "categories": []
   },
   {
@@ -231,7 +231,7 @@
     "url": "https://favoriteblockchain.medium.com/solidity-floating-points-and-precision-ecdc4c8afb84",
     "date": "2022-06-23",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "How to handle decimal values and precision in Solidity.",
     "categories": []
   },
   {
@@ -239,7 +239,7 @@
     "url": "https://favoriteblockchain.medium.com/solidity-custom-error-a-way-to-save-gas-pt-2-acd1ab2223e6",
     "date": "2022-06-21",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "Part two on using custom errors in Solidity to save gas.",
     "categories": []
   },
   {
@@ -247,7 +247,7 @@
     "url": "https://favoriteblockchain.medium.com/solidity-custom-error-a-way-to-save-gas-b731fdd648c0",
     "date": "2022-06-20",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "How custom errors in Solidity save gas.",
     "categories": []
   },
   {
@@ -255,7 +255,7 @@
     "url": "https://favoriteblockchain.medium.com/all-you-need-to-know-about-defi-decentralized-finance-5e3dc83cb932",
     "date": "2021-09-09",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "An introduction to decentralised finance (DeFi).",
     "categories": []
   },
   {
@@ -263,7 +263,7 @@
     "url": "https://favoriteblockchain.medium.com/ethereum-smart-contracts-explained-c05be29ad912",
     "date": "2021-09-02",
     "platform": "Medium",
-    "excerpt": "",
+    "excerpt": "What Ethereum smart contracts are.",
     "categories": []
   }
 ]

@@ -33,10 +33,10 @@ const body = entry.body?.trim();
       )}
     </div>
     <div class="c-3">
-      <Severity counts={d.severity} pending={d.status === 'pending'} />
+      {d.severity ? <Severity counts={d.severity} /> : d.result && <p class="meta">{d.result}</p>}
     </div>
     <p class="c-1 c-end meta">
-      {d.link ? <a href={d.link}>{d.linkLabel ?? 'Report'}</a> : d.status === 'pending' ? '' : <span>Private</span>}
+      {d.link ? <a href={d.link}>{d.linkLabel ?? 'Report'}</a> : d.status === 'unpublished' ? '' : <span>Private</span>}
     </p>
   </article>
 </li>

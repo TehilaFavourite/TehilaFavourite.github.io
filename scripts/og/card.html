@@ -1,0 +1,125 @@
+<!doctype html>
+<!--
+  Template for the 1200x630 link preview cards in public/.
+  Text comes from the query string: top, place, title, line, size.
+  Render with scripts/og/render.sh.
+-->
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <title>Preview card</title>
+    <style>
+      @font-face {
+        font-family: 'Schibsted Grotesk';
+        font-weight: 400;
+        src: url('../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Schibsted Grotesk';
+        font-weight: 700;
+        src: url('../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'JetBrains Mono';
+        font-weight: 400;
+        src: url('../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      /* Colours are the light theme values from src/styles/global.css. */
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 56px 64px 58px;
+        background: #f3f3ef;
+        color: #151514;
+        font-family: 'Schibsted Grotesk', sans-serif;
+      }
+      .mono {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 22px;
+        color: #696964;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #151514;
+      }
+      .box {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 2px solid #151514;
+        font-size: 17px;
+        color: #151514;
+      }
+      .place {
+        margin-left: auto;
+        align-self: flex-start;
+      }
+      main {
+        padding-top: 72px;
+      }
+      h1 {
+        font-size: 84px;
+        font-weight: 700;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+      }
+      .line {
+        margin-top: 26px;
+        font-size: 34px;
+        line-height: 1.3;
+        color: #3b3b38;
+      }
+      .foot {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-top: 18px;
+        border-top: 1px solid #d2d2cb;
+      }
+      .dot {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #17b42f;
+      }
+      .repo {
+        margin-left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <span class="box mono">FA</span>
+      <span class="mono" data-p="top"></span>
+      <span class="mono place" data-p="place"></span>
+    </div>
+    <main>
+      <h1 data-p="title"></h1>
+      <p class="line" data-p="line"></p>
+    </main>
+    <div class="foot">
+      <span class="dot"></span>
+      <span class="mono">Work · Projects · Writing · Security</span>
+      <span class="mono repo">github.com/tehilafavourite</span>
+    </div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      for (const el of document.querySelectorAll('[data-p]')) el.textContent = params.get(el.dataset.p) ?? '';
+      if (params.get('size')) document.querySelector('h1').style.fontSize = `${params.get('size')}px`;
+    </script>
+  </body>
+</html>

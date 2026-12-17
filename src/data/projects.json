@@ -2,6 +2,26 @@
   "github": "tehilafavourite",
   "repos": [
     {
+      "repo": "safeguard-and-upgrade-firewall",
+      "description": "A transaction guard and module guard for Safe v1.5.0 that blocks the kind of attack that drained the Bybit cold wallet in February 2025. Built and tested so far: the delegatecall restriction, the protected state check, the gas refund ban, strict MultiSend batch decoding, and the timelock with its escape path and guardian. Every test runs against a local Safe and a forked mainnet Safe.",
+      "stack": "Solidity · Foundry · Safe v1.5.0",
+      "status": "in progress",
+      "demo": "",
+      "notice": "Not audited. Do not use it to protect real funds.",
+      "more": {
+        "label": "Current phase status in the README",
+        "url": "https://github.com/TehilaFavourite/safeguard-and-upgrade-firewall#progress"
+      }
+    },
+    {
+      "repo": "Atomic-DvP",
+      "description": "Atomic delivery-versus-payment settlement on a permissioned Hyperledger Besu network. A tokenised bond and tokenised bank cash change hands in one transaction: both legs move, or neither does. Four QBFT validators, an ERC-3643-style bond token, a permissioned deposit token, Safe and timelock governance, and a Rust settlement service that can be restarted without settling a trade twice.",
+      "stack": "Solidity · Foundry · Hyperledger Besu (QBFT) · Rust",
+      "status": "complete",
+      "demo": "",
+      "notice": "Demonstration project, not audited."
+    },
+    {
       "repo": "cheme-unit-converter",
       "description": "Unit-safe converter for chemical engineering: 138 units in 14 quantities. A zero-dependency Rust library with a CLI and a WebAssembly web app.",
       "stack": "Rust · WebAssembly · TypeScript",
