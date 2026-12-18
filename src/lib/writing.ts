@@ -1,6 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import config from '../data/feeds.json';
 import fallback from '../data/writing-fallback.json';
+import toolList from '../data/tools.json';
 
 export interface Article {
   title: string;
@@ -93,9 +94,30 @@ function seriesOf(title: string): Article['series'] {
   }
 }
 
+// One entry in src/data/tools.json. The list order is the order on /tools.
+export interface Tool {
+  name: string;
+  href: string;
+  description: string;
+  // The article the tool goes with. Its row on Writing links to the tool.
+  post?: string;
+  postLabel?: string;
+  repo?: string;
+  // True when the tool is a separate app, not a page on this site.
+  external?: boolean;
+}
+
+const tools = toolList as Tool[];
+
 function toolOf(url: string): Article['tool'] {
-  const t = (config.tools as { post: string; href: string; label: string }[]).find((t) => postId(t.post) === postId(url));
-  return t && { href: t.href, label: t.label };
+  const t = tools.find((t) => t.post && postId(t.post) === postId(url));
+  return t && { href: t.href, label: t.postLabel ?? t.name };
+}
+
+// The tools for /tools, each with the article it accompanies when there is one.
+export async function getTools(): Promise<(Tool & { article?: Article })[]> {
+  const articles = await getArticles();
+  return tools.map((t) => ({ ...t, article: articles.find((a) => t.post && postId(a.url) === postId(t.post)) }));
 }
 
 let cached: Promise<Article[]> | undefined;

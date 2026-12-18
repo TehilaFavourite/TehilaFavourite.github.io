@@ -1,0 +1,16 @@
+[
+  {
+    "name": "ERC-4626 inflation attack calculator",
+    "href": "/tools/erc4626-inflation-attack",
+    "description": "Shares minted to the victim, the integer division line by line, and what each party can redeem.",
+    "post": "https://coinsbench.com/erc-4626-inflation-attack-and-how-to-mitigate-it-805414809969",
+    "postLabel": "Try the numbers in the calculator"
+  },
+  {
+    "name": "ChemE unit converter",
+    "href": "https://tehilafavourite.github.io/cheme-unit-converter/",
+    "description": "Unit-safe converter for chemical engineering: 138 units in 14 quantities.",
+    "repo": "https://github.com/tehilafavourite/cheme-unit-converter",
+    "external": true
+  }
+]

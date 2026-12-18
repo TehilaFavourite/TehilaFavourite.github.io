@@ -26,6 +26,7 @@ const nav = [
   { href: '/projects', label: 'Projects' },
   { href: '/writing', label: 'Writing' },
   { href: '/security', label: 'Security' },
+  { href: '/tools', label: 'Tools' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -221,7 +222,8 @@ const year = new Date().getFullYear();
     max-width: none;
   }
 
-  @media (max-width: 860px) {
+  /* Below this width the nav gets a row of its own under the name. */
+  @media (max-width: 1180px) {
     .bar {
       grid-template-columns: 1fr auto;
       padding-block: 14px;
@@ -233,6 +235,9 @@ const year = new Date().getFullYear();
     nav ul {
       justify-content: flex-start;
     }
+  }
+
+  @media (max-width: 860px) {
     .role {
       display: none;
     }
