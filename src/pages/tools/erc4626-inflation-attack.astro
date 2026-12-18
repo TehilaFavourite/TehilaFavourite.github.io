@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
-import { getArticles } from '../../lib/writing';
+import ToolLinks from '../../components/ToolLinks.astro';
+import { getTool } from '../../lib/tools';
 import { MAX_OFFSET } from '../../lib/erc4626.js';
 
-const href = '/tools/erc4626-inflation-attack';
-const article = (await getArticles()).find((a) => a.tool?.href === href);
+const tool = await getTool('/tools/erc4626-inflation-attack');
 
 // offset '' means a plain vault with no virtual shares.
 const presets = [
@@ -71,7 +71,7 @@ const steps = [
       An attacker makes the first deposit into an empty vault, then donates tokens to it so that the next depositor's
       shares round down. Enter the three amounts to see the division that decides how many shares the victim gets.
     </p>
-    {article && <p class="meta">Background: <a href={article.url}>{article.title}</a></p>}
+    <ToolLinks links={tool.links} />
   </header>
 
   <div class="calc">

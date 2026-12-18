@@ -13,7 +13,7 @@ const { article: a } = Astro.props;
     <div class="c-8 main">
       <h3 class="title"><a href={a.url}>{a.title}</a></h3>
       {a.excerpt && <p class="ex">{a.excerpt}</p>}
-      {a.tool && <p class="meta"><a href={a.tool.href}>{a.tool.label} →</a></p>}
+      {a.tools.map((t) => <p class="meta"><a href={t.href}>{t.label} →</a></p>)}
     </div>
     <p class="c-2 c-end meta">{a.platform}<br />{a.topic}</p>
   </article>

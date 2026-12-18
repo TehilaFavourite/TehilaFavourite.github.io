@@ -1,0 +1,470 @@
+---
+import '../../styles/tools.css';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ToolLinks from '../../components/ToolLinks.astro';
+import { getTool } from '../../lib/tools';
+
+const tool = await getTool('/tools/constant-product-swap');
+
+const pool = { ri: '1000000', ro: '1000000' };
+const small = { ...pool, ai: '1000', fee: '30' };
+const large = { ...pool, ai: '500000', fee: '30' };
+
+const swapPresets = [
+  { name: 'Small trade', ...small },
+  { name: 'Large trade', ...large },
+  { name: 'Zero-fee trade', ...pool, ai: '1000', fee: '0' },
+];
+// Each protocol-fee preset also sets the swap above it, which supplies k before and k after.
+const supply = '1000000';
+const feePresets = [
+  { name: 'n = 5, large trade', ...large, n: '5', s: supply },
+  { name: 'n = 5, small trade', ...small, n: '5', s: supply },
+  { name: 'n = 1', ...large, n: '1', s: supply },
+  { name: 'n = 0', ...large, n: '0', s: supply },
+  { name: 'Overflow', ...large, n: (2n ** 240n).toString(), s: supply },
+];
+const first = feePresets[0];
+
+const swapFields = [
+  { id: 'ri', label: 'Reserve in', value: first.ri },
+  { id: 'ro', label: 'Reserve out', value: first.ro },
+  { id: 'ai', label: 'Amount in', value: first.ai },
+  { id: 'fee', label: 'Swap fee in basis points', value: first.fee },
+];
+const feeFields = [
+  { id: 'n', label: 'n (Uniswap V2 hardcodes 5)', value: first.n },
+  { id: 's', label: 'LP total supply', value: first.s },
+  { id: 'kb', label: 'k before (kLast)', value: '' },
+  { id: 'ka', label: 'k after', value: '' },
+];
+
+const swapWork = [
+  ['withFee', 'Amount in after fee'],
+  ['numerator', 'Numerator'],
+  ['denominator', 'Denominator'],
+  ['quotient', 'Quotient'],
+  ['remainder', 'Remainder'],
+];
+const swapFigures = [
+  ['spot', 'Pre-trade price'],
+  ['effective', 'Effective price'],
+  ['impact', 'Price impact (including fee)'],
+  ['kBefore', 'k before'],
+  ['kAfter', 'k after'],
+];
+const feeRoots = [
+  ['rootKLast', 'rootKLast'],
+  ['rootK', 'rootK'],
+];
+const feeWork = [
+  ['numerator', 'Numerator'],
+  ['denominator', 'Denominator'],
+  ['quotient', 'Quotient'],
+  ['remainder', 'Remainder'],
+];
+const feeFigures = [
+  ['minted', 'Minted to the fee recipient'],
+  ['share', 'Share of the new total supply'],
+  ['nominal', 'Nominal share, 1 ÷ (n + 1)'],
+  ['atFive', 'Same inputs at n = 5'],
+];
+---
+
+<Base
+  title="Constant-product swap calculator"
+  description="Work through a Uniswap V2 swap with your own numbers: the output and its integer division line by line, price impact, and the protocol fee minted for any value of n."
+>
+  <header class="page-head">
+    <p class="crumbs"><a href="/tools">Tools</a> / Constant-product swap</p>
+    <h1>Constant-product swap calculator</h1>
+    <p>
+      A swap against a two-token pool that keeps the product of its reserves from falling, as in Uniswap V2. The first
+      block works out the output of one swap. The second works out the protocol fee minted to the fee recipient.
+    </p>
+    <ToolLinks links={tool.links} />
+  </header>
+
+  <div class="calc">
+    <noscript><p class="empty">This calculator needs JavaScript to run.</p></noscript>
+
+    <section class="sec" aria-labelledby="h-swap">
+      <SectionHead id="h-swap" num="01" title="Swap" />
+      <p class="intro">
+        SmartSwap's swap fee is 0.3%, which is 30 basis points.
+      </p>
+
+      <div class="presets" role="group" aria-label="Swap presets" data-presets="swap">
+        {
+          swapPresets.map((p) => (
+            <button type="button" aria-pressed="false" data-ri={p.ri} data-ro={p.ro} data-ai={p.ai} data-fee={p.fee}>
+              {p.name}
+            </button>
+          ))
+        }
+      </div>
+
+      <form class="fields" novalidate data-form="swap">
+        {
+          swapFields.map((f) => (
+            <div class="field">
+              <label class="label" for={`f-${f.id}`}>{f.label}</label>
+              <input id={`f-${f.id}`} name={f.id} type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value={f.value} aria-describedby={`e-${f.id}`} />
+              <p class="error meta" id={`e-${f.id}`} hidden></p>
+            </div>
+          ))
+        }
+      </form>
+      <p class="summary" role="status" data-o="swap.summary"></p>
+
+      <div data-o="swap.result" hidden>
+        <div class="block">
+          <p class="formula">amountOut = amountIn × (10,000 − fee) × reserveOut ÷ (reserveIn × 10,000 + amountIn × (10,000 − fee)), rounded down</p>
+          <dl class="work">
+            {
+              swapWork.map(([k, name]) => (
+                <div class={k}>
+                  <dt class="label">{name}</dt>
+                  <dd>
+                    <span class="num" data-o={`swap.${k}`}></span>
+                    {k === 'remainder' && <span class="note" data-o="swap.note"></span>}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="block">
+          <dl class="work">
+            {
+              swapFigures.map(([k, name]) => (
+                <div>
+                  <dt class="label">{name}</dt>
+                  <dd>
+                    <span class="num" data-o={`swap.${k}`}></span>
+                    <span class="note" data-o={`swap.${k}.note`}></span>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-fee">
+      <SectionHead id="h-fee" num="02" title="Protocol fee" />
+      <p class="intro">
+        When liquidity is added or removed, the pair can mint new LP tokens to a fee recipient, sized by how far the
+        square root of k has grown. The size depends on n. Uniswap V2 and the live SmartSwap pairs use n = 5. Other
+        values show what a fork with a settable share would produce.
+      </p>
+
+      <div class="presets" role="group" aria-label="Protocol fee presets" data-presets="fee">
+        {
+          feePresets.map((p) => (
+            <button type="button" aria-pressed="false" data-ri={p.ri} data-ro={p.ro} data-ai={p.ai} data-fee={p.fee} data-n={p.n} data-s={p.s}>
+              {p.name}
+            </button>
+          ))
+        }
+      </div>
+
+      <form class="fields" novalidate data-form="fee">
+        {
+          feeFields.map((f) => (
+            <div class="field">
+              <label class="label" for={`f-${f.id}`}>{f.label}</label>
+              <input id={`f-${f.id}`} name={f.id} type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value={f.value} aria-describedby={`e-${f.id}`} />
+              <p class="error meta" id={`e-${f.id}`} hidden></p>
+            </div>
+          ))
+        }
+      </form>
+      <p class="hint meta">
+        <span data-o="fee.link"></span>
+        <button type="button" class="plain-button" data-o="fee.relink" hidden>Use k from the swap above</button>
+      </p>
+      <p class="summary" role="status" data-o="fee.summary"></p>
+
+      <div data-o="fee.result" hidden>
+        <div class="block" data-o="fee.rootsBlock">
+          <p class="formula">Each root is the square root rounded down.</p>
+          <dl class="work">
+            {
+              feeRoots.map(([k, name]) => (
+                <div>
+                  <dt class="label">{name}</dt>
+                  <dd><span class="num" data-o={`fee.${k}`}></span></dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="block" data-o="fee.workBlock">
+          <p class="formula">liquidity = totalSupply × (rootK − rootKLast) ÷ (rootK × n + rootKLast), rounded down</p>
+          <dl class="work">
+            {
+              feeWork.map(([k, name]) => (
+                <div class={k}>
+                  <dt class="label">{name}</dt>
+                  <dd>
+                    <span class="num" data-o={`fee.${k}`}></span>
+                    {k === 'remainder' && <span class="note" data-o="fee.note"></span>}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="block">
+          <dl class="work">
+            {
+              feeFigures.map(([k, name]) => (
+                <div>
+                  <dt class="label">{name}</dt>
+                  <dd><span class="num" data-o={`fee.${k}`}></span></dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+      <p class="intro">
+        A fork that makes n settable should bound it. At n = 0 the protocol takes all of the fee growth, and a very
+        large n overflows the multiplication, which blocks adding and removing liquidity.
+      </p>
+    </section>
+
+    <section class="sec" aria-labelledby="h-limits">
+      <SectionHead id="h-limits" num="03" title="Limits of this model" />
+      <p class="limits">
+        Amounts are in each token's smallest unit, and reserves must fit in a uint112 as they do in the pair. The swap
+        block is one exact-input swap against one pool, with no routing through other pools. Prices and percentages
+        are cut off after the digits shown, not rounded. The protocol-fee block models one fee mint from k before to k
+        after and assumes a fee recipient is set. In the contract that mint happens when liquidity is added or
+        removed, not on each swap.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { quote, formatRatio, UINT112_MAX } from '../../lib/swap.js';
+  import { mintFee, K_MAX, UINT256_MAX, UNISWAP_N } from '../../lib/protocol-fee.js';
+
+  const root = document.querySelector<HTMLElement>('.calc')!;
+  const out = (key: string) => root.querySelector<HTMLElement>(`[data-o="${key}"]`)!;
+  const set = (key: string, text: string) => (out(key).textContent = text);
+  const field = (id: string) => root.querySelector<HTMLInputElement>(`#f-${id}`)!;
+
+  const swapIds = ['ri', 'ro', 'ai', 'fee'] as const;
+  const feeIds = ['n', 's'] as const;
+  const swapPresets = [...root.querySelectorAll<HTMLButtonElement>('[data-presets="swap"] button')];
+  const feePresets = [...root.querySelectorAll<HTMLButtonElement>('[data-presets="fee"] button')];
+
+  // While linked, k before and k after follow the swap block. Typing in either field unlinks them.
+  let linked = true;
+
+  const fmt = (n: bigint) => n.toLocaleString('en-GB');
+  const percent = (r: { num: bigint; den: bigint }, places: number) => `${formatRatio({ num: r.num * 100n, den: r.den }, places)}%`;
+  // Commas, underscores and spaces are accepted as digit separators.
+  const clean = (s: string) => s.replace(/[,_\s]/g, '');
+
+  function setError(id: string, message: string) {
+    const el = root.querySelector<HTMLElement>(`#e-${id}`)!;
+    el.textContent = message;
+    el.hidden = !message;
+    if (message) field(id).setAttribute('aria-invalid', 'true');
+    else field(id).removeAttribute('aria-invalid');
+  }
+
+  function read(id: string, min: bigint, max: bigint, range: string): bigint | null {
+    const raw = clean(field(id).value);
+    let message = '';
+    if (raw === '') message = `Enter a whole number, ${range}.`;
+    else if (!/^\d+$/.test(raw)) message = 'Use digits only.';
+    else if (BigInt(raw) < min || BigInt(raw) > max) message = `Must be ${range}.`;
+    setError(id, message);
+    return message ? null : BigInt(raw);
+  }
+
+  function readSwap() {
+    const reserve = 'between 1 and 2^112 − 1';
+    const ri = read('ri', 1n, UINT112_MAX, reserve);
+    const ro = read('ro', 1n, UINT112_MAX, reserve);
+    const ai = read('ai', 1n, UINT112_MAX, reserve);
+    const fee = read('fee', 0n, 9_999n, 'between 0 and 9,999');
+    if (ri === null || ro === null || ai === null || fee === null) return null;
+    if (ri + ai > UINT112_MAX) {
+      setError('ai', 'Reserve in plus amount in must fit in a uint112.');
+      return null;
+    }
+    return quote({ amountIn: ai, reserveIn: ri, reserveOut: ro, feeBps: fee });
+  }
+
+  function showSwap(q: NonNullable<ReturnType<typeof readSwap>>) {
+    const ri = BigInt(clean(field('ri').value));
+    const ro = BigInt(clean(field('ro').value));
+    const ai = BigInt(clean(field('ai').value));
+    set('swap.withFee', `${fmt(ai)} × ${fmt(q.feeMultiplier)} = ${fmt(q.amountInWithFee)}`);
+    set('swap.numerator', `${fmt(q.amountInWithFee)} × ${fmt(ro)} = ${fmt(q.numerator)}`);
+    set('swap.denominator', `${fmt(ri)} × 10,000 + ${fmt(q.amountInWithFee)} = ${fmt(q.denominator)}`);
+    set('swap.quotient', `${fmt(q.amountOut)} out`);
+    set('swap.remainder', fmt(q.remainder));
+    set(
+      'swap.note',
+      q.remainder === 0n
+        ? 'Nothing is lost to rounding.'
+        : `Discarded by rounding down: ${fmt(q.remainder)} ÷ ${fmt(q.denominator)} of one unit stays in the pool.`,
+    );
+    set('swap.spot', formatRatio(q.spotPrice, 8));
+    set('swap.spot.note', `reserveOut ÷ reserveIn = ${fmt(ro)} ÷ ${fmt(ri)}, in output per input`);
+    set('swap.effective', formatRatio(q.effectivePrice, 8));
+    set('swap.effective.note', `amountOut ÷ amountIn = ${fmt(q.amountOut)} ÷ ${fmt(ai)}`);
+    set('swap.impact', percent(q.priceImpact, 4));
+    set('swap.impact.note', '1 − effective price ÷ pre-trade price');
+    set('swap.kBefore', fmt(q.kBefore));
+    set('swap.kBefore.note', `${fmt(ri)} × ${fmt(ro)}`);
+    set('swap.kAfter', fmt(q.kAfter));
+    set('swap.kAfter.note', `${fmt(q.reserveInAfter)} × ${fmt(q.reserveOutAfter)}, which is ${fmt(q.kAfter - q.kBefore)} above k before`);
+    set('swap.summary', `${fmt(ai)} in gives ${fmt(q.amountOut)} out. Price impact ${percent(q.priceImpact, 4)}.`);
+  }
+
+  const outcome: Record<string, string> = {
+    'rounds-to-zero': 'The division gives 0, so nothing is minted.',
+    'no-growth': 'rootK is not above rootKLast, so the contract skips the fee mint.',
+    'no-k-last': 'k before is 0. The contract skips the fee mint when kLast is 0.',
+    reverts: 'A SafeMath operation overflows: the numerator, rootK × n or the denominator is above 2^256 − 1. The fee mint reverts, and so does the add or remove of liquidity that called it.',
+  };
+
+  function showFee() {
+    const n = read('n', 0n, UINT256_MAX, 'between 0 and 2^256 − 1');
+    const s = read('s', 0n, UINT256_MAX, 'between 0 and 2^256 − 1');
+    const k = 'between 0 and (2^112 − 1)²';
+    const kb = read('kb', 0n, K_MAX, k);
+    const ka = read('ka', 0n, K_MAX, k);
+
+    set('fee.link', linked ? 'k before and k after are filled from the swap above.' : 'k before and k after were edited by hand.');
+    out('fee.relink').hidden = linked;
+
+    const ok = n !== null && s !== null && kb !== null && ka !== null;
+    out('fee.result').hidden = !ok;
+    if (!ok) {
+      set('fee.summary', 'Correct the inputs above to see the result.');
+      return;
+    }
+
+    const input = { kLast: kb, k: ka, totalSupply: s };
+    const r = mintFee({ ...input, n });
+    const five = mintFee({ ...input, n: UNISWAP_N });
+
+    const hasRoots = r.rootK !== undefined;
+    out('fee.rootsBlock').hidden = !hasRoots;
+    if (hasRoots) {
+      set('fee.rootKLast', `√${fmt(kb)} = ${fmt(r.rootKLast!)}`);
+      set('fee.rootK', `√${fmt(ka)} = ${fmt(r.rootK!)}`);
+    }
+
+    const hasWork = r.numerator !== undefined;
+    out('fee.workBlock').hidden = !hasWork;
+    if (hasWork) {
+      set('fee.numerator', `${fmt(s)} × (${fmt(r.rootK!)} − ${fmt(r.rootKLast!)}) = ${fmt(r.numerator!)}`);
+      set('fee.denominator', `${fmt(r.rootK!)} × ${fmt(n)} + ${fmt(r.rootKLast!)} = ${fmt(r.denominator!)}`);
+      set('fee.quotient', `${fmt(r.minted)} LP tokens`);
+      set('fee.remainder', fmt(r.remainder!));
+      set(
+        'fee.note',
+        r.remainder === 0n
+          ? 'Nothing is lost to rounding.'
+          : `Discarded by rounding down: ${fmt(r.remainder!)} ÷ ${fmt(r.denominator!)} of one LP token is not minted.`,
+      );
+    }
+
+    set('fee.minted', r.status === 'reverts' ? 'Reverts' : fmt(r.minted));
+    set(
+      'fee.share',
+      r.shareOfSupply && r.shareOfSupply.den > 0n
+        ? `${fmt(r.shareOfSupply.num)} ÷ ${fmt(r.shareOfSupply.den)} = ${percent(r.shareOfSupply, 6)}`
+        : 'None',
+    );
+    set('fee.nominal', `1 ÷ ${fmt(n + 1n)} = ${percent({ num: 1n, den: n + 1n }, 4)}`);
+    set(
+      'fee.atFive',
+      five.status === 'minted'
+        ? `${fmt(five.minted)} minted, remainder ${fmt(five.remainder!)}`
+        : five.status === 'rounds-to-zero'
+          ? `0 minted, remainder ${fmt(five.remainder!)}`
+          : outcome[five.status],
+    );
+
+    let summary = r.status === 'minted' ? `${fmt(r.minted)} LP tokens are minted to the fee recipient.` : outcome[r.status];
+    if (n === 0n && hasWork) summary += ' At n = 0 the denominator is rootKLast alone, so the protocol takes all of the fee growth.';
+    set('fee.summary', summary);
+  }
+
+  function update(writeUrl: boolean) {
+    const q = readSwap();
+    out('swap.result').hidden = !q;
+    if (q) {
+      showSwap(q);
+      if (linked) {
+        field('kb').value = q.kBefore.toString();
+        field('ka').value = q.kAfter.toString();
+      }
+    } else {
+      set('swap.summary', 'Correct the inputs above to see the result.');
+    }
+    showFee();
+
+    const value = (id: string) => clean(field(id).value);
+    for (const b of swapPresets) b.setAttribute('aria-pressed', String(swapIds.every((k) => b.dataset[k] === value(k))));
+    for (const b of feePresets) {
+      b.setAttribute('aria-pressed', String(linked && [...swapIds, ...feeIds].every((k) => b.dataset[k] === value(k))));
+    }
+
+    if (writeUrl) {
+      const url = new URL(location.href);
+      url.search = '';
+      for (const id of [...swapIds, ...feeIds]) url.searchParams.set(id, value(id));
+      if (!linked) {
+        url.searchParams.set('kb', value('kb'));
+        url.searchParams.set('ka', value('ka'));
+      }
+      history.replaceState(null, '', url);
+    }
+  }
+
+  function fill(values: Record<string, string | null | undefined>) {
+    for (const id of [...swapIds, ...feeIds, 'kb', 'ka']) {
+      const v = values[id];
+      if (v != null) field(id).value = v;
+    }
+  }
+
+  // A linked scenario arrives as ?ri=&ro=&ai=&fee=&n=&s=, with &kb=&ka= when k was edited by hand.
+  const params = new URLSearchParams(location.search);
+  fill(Object.fromEntries(params));
+  linked = !(params.has('kb') || params.has('ka'));
+  update(false);
+
+  root.querySelector('[data-form="swap"]')!.addEventListener('input', () => update(true));
+  root.querySelector('[data-form="fee"]')!.addEventListener('input', (e) => {
+    const name = (e.target as HTMLInputElement).name;
+    if (name === 'kb' || name === 'ka') linked = false;
+    update(true);
+  });
+  for (const form of root.querySelectorAll('form')) form.addEventListener('submit', (e) => e.preventDefault());
+  for (const b of [...swapPresets, ...feePresets]) {
+    b.addEventListener('click', () => {
+      fill(b.dataset);
+      linked = true;
+      update(true);
+    });
+  }
+  out('fee.relink').addEventListener('click', () => {
+    linked = true;
+    update(true);
+  });
+</script>

@@ -14,8 +14,8 @@ export interface Article {
   // Set when the title matches a series rule in feeds.json.
   // label is the title without the series name and part number, for series lists.
   series?: { name: string; part: number; label: string };
-  // A page on this site that goes with the article, set in feeds.json.
-  tool?: { href: string; label: string };
+  // Tools that go with the article, set in tools.json.
+  tools: { href: string; label: string }[];
 }
 
 export interface Series {
@@ -94,30 +94,11 @@ function seriesOf(title: string): Article['series'] {
   }
 }
 
-// One entry in src/data/tools.json. The list order is the order on /tools.
-export interface Tool {
-  name: string;
-  href: string;
-  description: string;
-  // The article the tool goes with. Its row on Writing links to the tool.
-  post?: string;
-  postLabel?: string;
-  repo?: string;
-  // True when the tool is a separate app, not a page on this site.
-  external?: boolean;
-}
-
-const tools = toolList as Tool[];
-
-function toolOf(url: string): Article['tool'] {
-  const t = tools.find((t) => t.post && postId(t.post) === postId(url));
-  return t && { href: t.href, label: t.postLabel ?? t.name };
-}
-
-// The tools for /tools, each with the article it accompanies when there is one.
-export async function getTools(): Promise<(Tool & { article?: Article })[]> {
-  const articles = await getArticles();
-  return tools.map((t) => ({ ...t, article: articles.find((a) => t.post && postId(a.url) === postId(t.post)) }));
+// Tools from tools.json that list this article. src/lib/tools.ts does the full lookup.
+function toolsOf(url: string): Article['tools'] {
+  return (toolList as { name: string; href: string; articles?: string[]; articleLabel?: string }[])
+    .filter((t) => t.articles?.some((u) => postId(u) === postId(url)))
+    .map((t) => ({ href: t.href, label: t.articleLabel ?? t.name }));
 }
 
 let cached: Promise<Article[]> | undefined;
@@ -145,7 +126,7 @@ export async function getWriteups(): Promise<Article[]> {
 }
 
 // Medium post URLs end in a hex id, which survives title and slug edits.
-const postId = (url: string) => decodeURI(url).match(/-([0-9a-f]{8,16})\/?$/)?.[1] ?? url;
+export const postId = (url: string) => decodeURI(url).match(/-([0-9a-f]{8,16})\/?$/)?.[1] ?? url;
 
 const small = new Set(['a', 'an', 'and', 'in', 'of', 'on', 'or', 'the', 'to', 'for', 'with']);
 function titleFromSlug(url: string): string {
@@ -211,6 +192,6 @@ async function load(): Promise<Article[]> {
 
   return [...seen.values()]
     .map((a) => ({ ...a, title: displayTitle(a.title), topic: topicOf(a) }))
-    .map((a) => ({ ...a, series: seriesOf(a.title), tool: toolOf(a.url) }))
+    .map((a) => ({ ...a, series: seriesOf(a.title), tools: toolsOf(a.url) }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }

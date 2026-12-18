@@ -15,6 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
     '/contact',
     '/tools',
     '/tools/erc4626-inflation-attack',
+    '/tools/constant-product-swap',
     ...companies.flatMap((c) => [`/work/${c.slug}`, ...c.projects.map((p) => `/work/${c.slug}/${p.slug}`)]),
     ...repos.filter((r) => r.diagrams.length).map((r) => `/projects/${r.slug}`),
   ];

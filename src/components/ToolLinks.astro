@@ -1,0 +1,56 @@
+---
+import type { ToolLinks } from '../lib/tools';
+interface Props {
+  links: ToolLinks;
+}
+const { links } = Astro.props;
+const groups = [
+  { label: 'From my work', items: links.work.map((w) => ({ text: w.name, href: w.href })) },
+  { label: 'Related writing', items: links.articles.map((a) => ({ text: a.title, href: a.url })) },
+].filter((g) => g.items.length);
+---
+
+{
+  groups.length > 0 && (
+    <dl class="tool-links">
+      {groups.map((g) => (
+        <div>
+          <dt class="label">{g.label}</dt>
+          <dd>
+            <ul>{g.items.map((i) => <li><a href={i.href}>{i.text}</a></li>)}</ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  .tool-links {
+    margin: 6px 0 0;
+    display: grid;
+    gap: 4px;
+  }
+  .tool-links > div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    column-gap: 12px;
+    align-items: baseline;
+  }
+  dd {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 2px;
+  }
+  @media (max-width: 560px) {
+    .tool-links > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

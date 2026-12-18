@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import Diagram from '../../../components/Diagram.astro';
 import { getCompanies } from '../../../lib/content';
+import { toolsForWork } from '../../../lib/tools';
 
 export async function getStaticPaths() {
   const companies = await getCompanies();
@@ -14,6 +15,7 @@ export async function getStaticPaths() {
 }
 
 const { company: c, project: p } = Astro.props;
+const tools = await toolsForWork(`${c.slug}/${p.slug}`);
 ---
 
 <Base title={p.name} description={p.summary}>
@@ -21,6 +23,7 @@ const { company: c, project: p } = Astro.props;
     <p class="crumbs"><a href="/work">Work</a> / <a href={`/work/${c.slug}`}>{c.name}</a> / {p.name}</p>
     <h1>{p.name}</h1>
     <p class="tagline">{p.tagline}</p>
+    {tools.map((t) => <p class="try">Try it: <a href={t.href}>{t.name}</a></p>)}
   </header>
 
   <section class="about grid" aria-labelledby="h-about">
@@ -87,6 +90,11 @@ const { company: c, project: p } = Astro.props;
     font-size: var(--step-1);
     line-height: 1.45;
     color: var(--ink-2);
+  }
+  .page-head .try {
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink);
   }
   .about {
     margin-top: 32px;

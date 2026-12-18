@@ -1,16 +1,16 @@
 {
   "company": "rigel-protocol",
   "name": "SmartSwap",
-  "tagline": "Uniswap V2 fork with a governable protocol fee, deployed across three EVM chains.",
-  "summary": "Rigel's automated market maker. Rather than rewrite a battle-tested core, we forked Uniswap V2 and confined the change to a single parameter: the protocol's share of LP fee growth, which Uniswap hardcodes. Keeping the diff against audited code minimal was the security strategy; the product surface (swaps, liquidity, farming, NFTs and scheduled swaps) was built around that core.",
+  "tagline": "Fork of SushiSwap's Uniswap V2 contracts, deployed across three EVM chains.",
+  "summary": "Rigel's automated market maker. The live pair and factory are SushiSwap's fork of Uniswap V2 with the error prefix and the flash-swap callback renamed, compiled with Solidity 0.6.12 and deployed on BNB Smart Chain, Polygon and Oasis Emerald. The product surface (swaps, liquidity, farming, NFTs and scheduled swaps) was built around that core.",
   "highlights": [
     {
-      "title": "A one-line economic change",
-      "text": "The _mintFee denominator moved from rootK × 5 + rootKLast to rootK × n + rootKLast, giving the protocol 1/(n + 1) of fee growth instead of a fixed 1/6. The swap fee stays at 0.3%, and with feeTo unset all of it accrues to LPs."
+      "title": "Protocol fee",
+      "text": "The live pairs use the fixed share from Uniswap V2: the _mintFee denominator is rootK × 5 + rootKLast, so the protocol receives 1/6 of fee growth. The swap fee is 0.3%. feeTo is set on BNB Smart Chain and Polygon and unset on Oasis Emerald, where all of the fee accrues to LPs (checked by calling the factories, Dec 2026). An earlier variant in my working copy made the share settable and was not deployed."
     },
     {
-      "title": "Inherited invariants, untouched",
-      "text": "The post-fee constant-product check, the MINIMUM_LIQUIDITY burn that defends against first-depositor manipulation, the reentrancy lock, CREATE2 pair addresses and TWAP accumulators are all unchanged from Uniswap V2."
+      "title": "Inherited invariants, and one difference",
+      "text": "The post-fee constant-product check, the reentrancy lock, CREATE2 pair addresses and TWAP accumulators follow Uniswap V2, with the flash-swap callback renamed to SmartSwapCall. The live pairs differ from Uniswap V2 core in mint(): they include SushiSwap's migrator branch, under which a first deposit made by the factory's migrator skips the MINIMUM_LIQUIDITY burn that defends against first-depositor manipulation. setMigrator is restricted to feeToSetter, and migrator() returns the zero address on all three chains (checked Dec 2026), so the branch is inactive on every deployment."
     },
     {
       "title": "Multi-chain deployment",
@@ -38,16 +38,32 @@
     ]
   },
   "role": "",
-  "stack": "Solidity 0.5.16 · Uniswap V2 core · React · TypeScript · BNB Smart Chain · Polygon · Oasis Emerald",
+  "stack": "Solidity 0.6.12 · SushiSwap fork of Uniswap V2 core · React · TypeScript · BNB Smart Chain · Polygon · Oasis Emerald",
+  "contracts": [
+    {
+      "label": "Factory",
+      "chain": "BNB Smart Chain",
+      "address": "0x655333A1cD74232C404049AF9d2d6cF1244E71F6",
+      "url": "https://bscscan.com/address/0x655333A1cD74232C404049AF9d2d6cF1244E71F6"
+    },
+    {
+      "label": "Factory",
+      "chain": "Polygon",
+      "address": "0xbb0fa753ae6fddb78bb66d70fc223e4a10d5f4d4",
+      "url": "https://polygonscan.com/address/0xbb0fa753ae6fddb78bb66d70fc223e4a10d5f4d4"
+    },
+    {
+      "label": "Factory",
+      "chain": "Oasis Emerald",
+      "address": "0xCE2ca7C47813E86008B0f9D5d5661356c130997f",
+      "url": "https://explorer.oasis.io/mainnet/emerald/address/0xCE2ca7C47813E86008B0f9D5d5661356c130997f"
+    }
+  ],
   "order": 3,
   "diagrams": [
     {
       "file": "rigel-protocol/smartswap/01",
       "title": "Pools, liquidity and swaps"
-    },
-    {
-      "file": "rigel-protocol/smartswap/02",
-      "title": "Contracts and what changed"
     }
   ]
 }

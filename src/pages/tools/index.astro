@@ -1,11 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getTools } from '../../lib/writing';
+import ToolLinks from '../../components/ToolLinks.astro';
+import { getTools } from '../../lib/tools';
 
 const tools = await getTools();
 ---
 
-<Base title="Tools" description="Small tools by Favour Ajaye: an ERC-4626 inflation attack calculator and a chemical engineering unit converter.">
+<Base title="Tools" description="Small tools by Favour Ajaye: an ERC-4626 inflation attack calculator, a constant-product swap calculator and a chemical engineering unit converter.">
   <header class="page-head">
     <p class="crumbs">Tools</p>
     <h1>Tools</h1>
@@ -28,11 +29,9 @@ const tools = await getTools();
                 <h3 class="title"><a href={t.href}>{t.name}</a></h3>
                 <p>{t.description}</p>
                 {t.external && <p class="meta">Opens the separate demo app.</p>}
+                <ToolLinks links={t.links} />
               </div>
-              <p class="c-3 c-end meta links">
-                {t.article && <a href={t.article.url}>Article: {t.article.title}</a>}
-                {t.repo && <a href={t.repo}>Repo</a>}
-              </p>
+              <p class="c-3 c-end meta links">{t.repo && <a href={t.repo}>Repo</a>}</p>
             </article>
           </li>
         ))

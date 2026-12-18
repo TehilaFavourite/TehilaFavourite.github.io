@@ -3,8 +3,22 @@
     "name": "ERC-4626 inflation attack calculator",
     "href": "/tools/erc4626-inflation-attack",
     "description": "Shares minted to the victim, the integer division line by line, and what each party can redeem.",
-    "post": "https://coinsbench.com/erc-4626-inflation-attack-and-how-to-mitigate-it-805414809969",
-    "postLabel": "Try the numbers in the calculator"
+    "articles": [
+      "https://coinsbench.com/erc-4626-inflation-attack-and-how-to-mitigate-it-805414809969"
+    ],
+    "articleLabel": "Try the numbers in the calculator"
+  },
+  {
+    "name": "Constant-product swap calculator",
+    "href": "/tools/constant-product-swap",
+    "description": "Uniswap V2 swap output with the division written out, and the protocol fee minted for any value of n.",
+    "work": [
+      "rigel-protocol/smartswap"
+    ],
+    "articles": [
+      "https://favoriteblockchain.medium.com/solidity-floating-points-and-precision-ecdc4c8afb84"
+    ],
+    "articleLabel": "See the rounding in the swap calculator"
   },
   {
     "name": "ChemE unit converter",
