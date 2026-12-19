@@ -16,6 +16,7 @@ const { repo: r } = Astro.props;
     <p class="crumbs"><a href="/projects">Projects</a> / {r.name}</p>
     <h1>{r.name}</h1>
     <p class="desc">{r.description}</p>
+    {r.notice && <p class="notice">{r.notice}</p>}
     <p class="meta line">{r.stack}</p>
     <p class="meta links">
       <a href={r.url}>Repo</a>
@@ -35,6 +36,14 @@ const { repo: r } = Astro.props;
   }
   .line {
     max-width: none;
+  }
+  .notice {
+    margin-top: 8px;
+    padding-left: 10px;
+    border-left: 2px solid var(--rule-strong);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--ink);
   }
   .links {
     display: flex;

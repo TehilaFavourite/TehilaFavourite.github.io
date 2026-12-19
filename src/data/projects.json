@@ -19,7 +19,21 @@
       "stack": "Solidity · Foundry · Hyperledger Besu (QBFT) · Rust",
       "status": "complete",
       "demo": "",
-      "notice": "Demonstration project, not audited."
+      "notice": "Demonstration project, not audited.",
+      "diagrams": [
+        {
+          "file": "projects/atomic-dvp/01",
+          "title": "System overview"
+        },
+        {
+          "file": "projects/atomic-dvp/02",
+          "title": "One trade, from order to settlement"
+        },
+        {
+          "file": "projects/atomic-dvp/03",
+          "title": "Restarting without settling twice"
+        }
+      ]
     },
     {
       "repo": "cheme-unit-converter",
